@@ -39,6 +39,15 @@ export const demoCourseDetails: Record<string, CourseDetails | undefined> = {
     ],
     cohorts: [
       {
+        id: 'nestjs-3',
+        number: 3,
+        startDate: '1 дек',
+        endDate: '29 дек',
+        firstLessonDate: '1 декабря в 00:00',
+        capacity: 30,
+        enrolled: 30,
+      },
+      {
         id: 'nestjs-4',
         number: 4,
         startDate: '1 дек',
