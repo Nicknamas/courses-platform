@@ -7,7 +7,7 @@ import {
   UiPagination,
   UiSearch,
 } from '@ui-kit'
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { courseCategories, courseLevels, demoCourses } from './model/courses'
 
 const searchText = ref('')
@@ -17,8 +17,6 @@ const selectedLevels = ref<CourseLevel[]>([])
 
 const currentPage = ref(1)
 const coursesPerPage = 9
-
-const resultsElement = useTemplateRef<HTMLDivElement>('resultsElement')
 
 const categoryCounts = computed(() => {
   const counts: Record<string, number> = {
@@ -124,7 +122,6 @@ function changePage(page: number) {
   }
 
   currentPage.value = page
-  resultsElement.value?.scrollIntoView({ block: 'start' })
 }
 </script>
 
@@ -213,7 +210,6 @@ function changePage(page: number) {
         </fieldset>
       </aside>
       <div
-        ref="resultsElement"
         :class="$style.results"
       >
         <p :class="$style.resultCount">
