@@ -1,10 +1,14 @@
 <script setup lang="ts">
+import type { RouteLocationRaw } from 'vue-router'
+import { RouterLink } from 'vue-router'
+
 interface Props {
   label?: string
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
   size?: 'm' | 's'
   disabled?: boolean
   type?: 'button' | 'submit' | 'reset'
+  to?: RouteLocationRaw
 }
 
 const {
@@ -13,18 +17,19 @@ const {
   size = 'm',
   disabled = false,
   type = 'button',
+  to,
 } = defineProps<Props>()
 </script>
 
 <template>
-  <button
+  <component
+    :is="to && !disabled ? RouterLink : 'button'"
     :class="[
       $style.button,
       $style[`button${variant[0].toUpperCase() + variant.slice(1)}`],
       $style[`button${size === 'm' ? 'Medium' : 'Small'}`],
     ]"
-    :disabled="disabled"
-    :type="type"
+    v-bind="to && !disabled ? { to } : { disabled, type }"
   >
     <span
       v-if="$slots.leading"
@@ -39,7 +44,7 @@ const {
     >
       <slot name="trailing" />
     </span>
-  </button>
+  </component>
 </template>
 
 <style module>

@@ -24,7 +24,6 @@ const emit = defineEmits<Emits>()
         $style.icon,
         $style[`icon${tone[0].toUpperCase() + tone.slice(1)}`],
       ]"
-      aria-hidden="true"
     >
       {{ tone === 'success' ? '✓' : '!' }}
     </span>
@@ -32,7 +31,7 @@ const emit = defineEmits<Emits>()
     <button
       :class="$style.close"
       type="button"
-      aria-label="Закрыть"
+      title="Закрыть"
       @click="emit('close')"
     >
       ×

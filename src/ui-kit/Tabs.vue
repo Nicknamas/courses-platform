@@ -20,16 +20,12 @@ const emit = defineEmits<Emits>()
 </script>
 
 <template>
-  <div
-    :class="$style.tabs"
-    role="tablist"
-  >
+  <div :class="$style.tabs">
     <button
       v-for="item in items"
       :key="item.value"
       :class="[$style.tab, item.value === modelValue && $style.active]"
-      role="tab"
-      :aria-selected="item.value === modelValue"
+      type="button"
       @click="emit('update:modelValue', item.value)"
     >
       {{ item.label }}

@@ -7,7 +7,6 @@ interface SelectOption {
 interface Props {
   modelValue?: string
   options?: SelectOption[]
-  ariaLabel?: string
 }
 
 interface Emits {
@@ -17,7 +16,6 @@ interface Emits {
 const {
   modelValue = '',
   options = [],
-  ariaLabel = 'Выберите значение',
 } = defineProps<Props>()
 
 const emit = defineEmits<Emits>()
@@ -27,7 +25,6 @@ const emit = defineEmits<Emits>()
   <select
     :class="$style.select"
     :value="modelValue"
-    :aria-label="ariaLabel"
     @change="
       emit('update:modelValue', ($event.target as HTMLSelectElement).value)
     "

@@ -67,7 +67,7 @@ const {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--color-accent);
+  background: var(--progress-fill, var(--color-accent));
 }
 
 .expected {

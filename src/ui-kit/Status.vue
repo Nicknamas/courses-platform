@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiIcon from './Icon.vue'
+
 interface Props {
   label?: string
   tone?:
@@ -13,6 +15,17 @@ interface Props {
 }
 
 const { label = 'Пройден', tone = 'done' } = defineProps<Props>()
+
+const statusIcons = {
+  done: 'check',
+  available: 'play',
+  review: 'eye',
+  returned: 'returned',
+  waiting: 'clock',
+  overdue: 'alert',
+  behind: 'clock',
+  locked: 'lock',
+}
 </script>
 
 <template>
@@ -22,9 +35,10 @@ const { label = 'Пройден', tone = 'done' } = defineProps<Props>()
       $style[`status${tone[0].toUpperCase() + tone.slice(1)}`],
     ]"
   >
-    <span aria-hidden="true">
-      {{ tone === 'done' ? '✓' : tone === 'locked' ? '•' : '!' }}
-    </span>
+    <UiIcon
+      :name="statusIcons[tone]"
+      :size="14"
+    />
     {{ label }}
   </span>
 </template>
@@ -38,6 +52,7 @@ const { label = 'Пройден', tone = 'done' } = defineProps<Props>()
   padding: 0 9px;
   border-radius: 999px;
   font: var(--label-small-font);
+  white-space: nowrap;
 }
 
 .statusDone {
@@ -46,17 +61,25 @@ const { label = 'Пройден', tone = 'done' } = defineProps<Props>()
 }
 
 .statusAvailable {
-  color: var(--color-info);
-  background: var(--color-info-light);
+  color: var(--color-accent-deep);
+  background: var(--color-accent-light);
 }
 
-.statusReview,
+.statusReview {
+  color: var(--color-review);
+  background: var(--color-review-light);
+}
+
 .statusBehind {
   color: var(--color-warning);
   background: var(--color-warning-light);
 }
 
-.statusReturned,
+.statusReturned {
+  color: var(--color-returned);
+  background: var(--color-returned-light);
+}
+
 .statusOverdue {
   color: var(--color-danger);
   background: var(--color-danger-light);

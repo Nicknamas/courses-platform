@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { ref } from 'vue'
+import UiIcon from './Icon.vue'
+
 interface Props {
   hint?: string
   accept?: string
@@ -16,6 +19,7 @@ const {
 } = defineProps<Props>()
 
 const emit = defineEmits<Emits>()
+const isDragging = ref(false)
 
 function handleChange(event: Event) {
   const input = event.target as HTMLInputElement
@@ -23,20 +27,40 @@ function handleChange(event: Event) {
 
   if (file)
     emit('select', file)
+
+  input.value = ''
+}
+
+function handleDrop(event: DragEvent) {
+  isDragging.value = false
+  const file = event.dataTransfer?.files[0]
+
+  if (!disabled && file)
+    emit('select', file)
 }
 </script>
 
 <template>
-  <label :class="[$style.upload, disabled && $style.disabled]">
+  <label
+    :class="[$style.upload, disabled && $style.disabled, isDragging && !disabled && $style.dragging]"
+    @dragover.prevent="isDragging = true"
+    @dragleave.prevent="isDragging = false"
+    @drop.prevent="handleDrop"
+  >
     <input
       type="file"
       :accept="accept"
       :disabled="disabled"
       @change="handleChange"
     >
-    <span :class="$style.icon">↑</span>
+    <span :class="$style.icon">
+      <UiIcon
+        name="upload"
+        :size="20"
+      />
+    </span>
     <span>
-      <span>Перетащите файл сюда или</span>
+      Перетащите файл сюда или
       <strong>выберите на компьютере</strong>
     </span>
     <small>{{ hint }}</small>
@@ -45,6 +69,7 @@ function handleChange(event: Event) {
 
 <style module>
 .upload {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 8px;
@@ -56,7 +81,15 @@ function handleChange(event: Event) {
   color: var(--color-body);
   background: var(--color-subtle);
   font: var(--body-small-font);
+  text-align: center;
   cursor: pointer;
+}
+
+.upload:focus-within,
+.dragging {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .upload input {
@@ -84,7 +117,7 @@ function handleChange(event: Event) {
   border-radius: 999px;
   color: var(--color-accent-deep);
   background: var(--color-surface);
-  font-size: 24px;
+  pointer-events: none;
 }
 
 .disabled {
