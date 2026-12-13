@@ -1,8 +1,8 @@
 {
   "name": "courses-vue",
+  "type": "module",
   "version": "0.0.0",
   "private": true,
-  "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
@@ -11,9 +11,12 @@
     "lint:oxlint": "oxlint . --vue-plugin",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
+    "openapi-ts": "node --env-file-if-exists=.env ./openapi.ts",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@tanstack/vue-query": "5.95.2",
+    "@tanstack/vue-query-devtools": "6.1.10",
     "github-markdown-css": "^5.9.0",
     "markdown-it": "^15.0.3",
     "shiki": "^4.6.1",
@@ -22,6 +25,8 @@
   },
   "devDependencies": {
     "@antfu/eslint-config": "^10.0.0",
+    "@hey-api/openapi-ts": "^0.97.0",
+    "@tanstack/eslint-plugin-query": "^5.103.1",
     "@types/node": "^24.19.2",
     "@vitejs/plugin-vue": "^6.0.10",
     "@vue/tsconfig": "^0.9.1",
