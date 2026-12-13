@@ -73,9 +73,9 @@ export const lessonsControllerCreate = <ThrowOnError extends boolean = true>(opt
     }
 });
 
-export const lessonsControllerRemove = <ThrowOnError extends boolean = true>(options?: Options<LessonsControllerRemoveData, ThrowOnError>) => (options?.client ?? client).delete<LessonsControllerRemoveResponses, unknown, ThrowOnError>({ url: '/api/lessons/{id}', ...options });
+export const lessonsControllerRemove = <ThrowOnError extends boolean = true>(options: Options<LessonsControllerRemoveData, ThrowOnError>) => (options.client ?? client).delete<LessonsControllerRemoveResponses, unknown, ThrowOnError>({ url: '/api/lessons/{id}', ...options });
 
-export const lessonsControllerFindOne = <ThrowOnError extends boolean = true>(options?: Options<LessonsControllerFindOneData, ThrowOnError>) => (options?.client ?? client).get<LessonsControllerFindOneResponses, unknown, ThrowOnError>({ url: '/api/lessons/{id}', ...options });
+export const lessonsControllerFindOne = <ThrowOnError extends boolean = true>(options: Options<LessonsControllerFindOneData, ThrowOnError>) => (options.client ?? client).get<LessonsControllerFindOneResponses, unknown, ThrowOnError>({ url: '/api/lessons/{id}', ...options });
 
 export const lessonsControllerUpdate = <ThrowOnError extends boolean = true>(options: Options<LessonsControllerUpdateData, ThrowOnError>) => (options.client ?? client).patch<LessonsControllerUpdateResponses, unknown, ThrowOnError>({
     url: '/api/lessons/{id}',

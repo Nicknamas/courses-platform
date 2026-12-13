@@ -32,7 +32,16 @@ export type CreateCohortDto = {
 };
 
 export type Cohort = {
-    [key: string]: unknown;
+    id: string;
+    number: number;
+    course_id: string;
+    capacity: number;
+    enrolled: number;
+    start_date: string;
+    end_date: string;
+    mentor_id: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 export type UpdateCohortDto = {
@@ -53,7 +62,22 @@ export type CreateLessonDto = {
 };
 
 export type Lesson = {
-    [key: string]: unknown;
+    id: string;
+    title: string;
+    day: number;
+    cohort_id: string;
+    data: string;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export type LessonSummary = {
+    id: string;
+    title: string;
+    day: number;
+    cohort_id: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 export type UpdateLessonDto = {
@@ -71,7 +95,13 @@ export type CreateCourseDto = {
 };
 
 export type Course = {
-    [key: string]: unknown;
+    id: string;
+    title: string;
+    description: string;
+    level: 'Junior' | 'Middle' | 'Senior';
+    category_id: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 export type UpdateCourseDto = {
@@ -86,7 +116,10 @@ export type CreateCategoryDto = {
 };
 
 export type Category = {
-    [key: string]: unknown;
+    id: string;
+    name: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 export type UpdateCategoryDto = {
@@ -100,7 +133,12 @@ export type CreateLessonProgressDto = {
 };
 
 export type LessonProgress = {
-    [key: string]: unknown;
+    id: string;
+    lesson_id: string;
+    user_id: string;
+    status: 'Completed' | 'Pending' | 'Changes Requested';
+    createdAt: string;
+    updatedAt: string;
 };
 
 export type UpdateLessonProgressDto = {
@@ -149,7 +187,9 @@ export type AuthControllerLogingResponses = {
 export type CohortsControllerFindAllData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        courseId?: string;
+    };
     url: '/api/cohorts';
 };
 
@@ -218,12 +258,14 @@ export type CohortsControllerUpdateResponse = CohortsControllerUpdateResponses[k
 export type LessonsControllerFindAllData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        cohortId?: string;
+    };
     url: '/api/lessons';
 };
 
 export type LessonsControllerFindAllResponses = {
-    200: Array<Lesson>;
+    200: Array<LessonSummary>;
 };
 
 export type LessonsControllerFindAllResponse = LessonsControllerFindAllResponses[keyof LessonsControllerFindAllResponses];
@@ -243,7 +285,9 @@ export type LessonsControllerCreateResponse = LessonsControllerCreateResponses[k
 
 export type LessonsControllerRemoveData = {
     body?: never;
-    path?: never;
+    path: {
+        id: string;
+    };
     query?: never;
     url: '/api/lessons/{id}';
 };
@@ -254,7 +298,9 @@ export type LessonsControllerRemoveResponses = {
 
 export type LessonsControllerFindOneData = {
     body?: never;
-    path?: never;
+    path: {
+        id: string;
+    };
     query?: never;
     url: '/api/lessons/{id}';
 };
@@ -267,7 +313,9 @@ export type LessonsControllerFindOneResponse = LessonsControllerFindOneResponses
 
 export type LessonsControllerUpdateData = {
     body: UpdateLessonDto;
-    path?: never;
+    path: {
+        id: string;
+    };
     query?: never;
     url: '/api/lessons/{id}';
 };
@@ -281,7 +329,9 @@ export type LessonsControllerUpdateResponse = LessonsControllerUpdateResponses[k
 export type CoursesControllerFindAllData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        categoryId?: string;
+    };
     url: '/api/courses';
 };
 

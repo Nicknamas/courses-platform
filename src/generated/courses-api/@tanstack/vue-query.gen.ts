@@ -197,9 +197,9 @@ export const lessonsControllerRemoveMutation = (options?: Partial<Options<Lesson
     return mutationOptions;
 };
 
-export const lessonsControllerFindOneQueryKey = (options?: Options<LessonsControllerFindOneData>) => createQueryKey('lessonsControllerFindOne', options);
+export const lessonsControllerFindOneQueryKey = (options: Options<LessonsControllerFindOneData>) => createQueryKey('lessonsControllerFindOne', options);
 
-export const lessonsControllerFindOneOptions = (options?: Options<LessonsControllerFindOneData>) => queryOptions<LessonsControllerFindOneResponse, DefaultError, LessonsControllerFindOneResponse, ReturnType<typeof lessonsControllerFindOneQueryKey>>({
+export const lessonsControllerFindOneOptions = (options: Options<LessonsControllerFindOneData>) => queryOptions<LessonsControllerFindOneResponse, DefaultError, LessonsControllerFindOneResponse, ReturnType<typeof lessonsControllerFindOneQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await lessonsControllerFindOne({
             ...options,
