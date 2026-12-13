@@ -1,9 +1,13 @@
 <script setup lang="ts">
+import { useCurrentUserId } from '@core/auth/useCurrentUserId'
+import { usersCurrentOptions } from '@domains/users/api/queries'
+import { useQuery } from '@tanstack/vue-query'
 import { UiAvatar, UiButton, UiIcon, UiLogo } from '@ui-kit'
 import { computed } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink } from 'vue-router'
 
-const route = useRoute()
+const userId = useCurrentUserId()
+const { data: user } = useQuery(usersCurrentOptions(userId))
 
 const links = [
   {
@@ -12,13 +16,12 @@ const links = [
   },
 ]
 
-const student = {
-  userName: 'Алексей К.',
-  userRole: 'Слушатель',
-  initials: 'АК',
-}
-
-const isStudentHeader = computed(() => route.meta.studentHeader === true)
+const userName = computed(() => user.value
+  ? `${user.value.firstName} ${user.value.lastName.slice(0, 1)}.`
+  : 'Профиль')
+const initials = computed(() => user.value
+  ? `${user.value.firstName.slice(0, 1)}${user.value.lastName.slice(0, 1)}`
+  : undefined)
 </script>
 
 <template>
@@ -43,7 +46,7 @@ const isStudentHeader = computed(() => route.meta.studentHeader === true)
       </RouterLink>
     </nav>
     <div :class="$style.actions">
-      <template v-if="!isStudentHeader">
+      <template v-if="!userId">
         <UiButton
           label="Войти"
           variant="ghost"
@@ -55,27 +58,31 @@ const isStudentHeader = computed(() => route.meta.studentHeader === true)
           :to="{ name: 'register' }"
         />
       </template>
-      <button
+      <RouterLink
         v-else
         :class="$style.user"
-        type="button"
+        :to="{ name: 'profile' }"
       >
         <UiAvatar
-          :initials="student.initials"
+          v-if="initials"
+          :initials="initials"
         />
         <div :class="$style.userDetails">
           <p :class="$style.userName">
-            {{ student.userName }}
+            {{ userName }}
           </p>
-          <p :class="$style.userRole">
-            {{ student.userRole }}
+          <p
+            v-if="user"
+            :class="$style.userRole"
+          >
+            {{ user.role === 'Admin' ? 'Администратор' : 'Слушатель' }}
           </p>
         </div>
         <UiIcon
-          name="chevronDown"
+          name="chevronRight"
           :size="16"
         />
-      </button>
+      </RouterLink>
     </div>
   </header>
 </template>
@@ -177,5 +184,19 @@ const isStudentHeader = computed(() => route.meta.studentHeader === true)
 
 .userDetails .userRole {
   font: var(--caption-font);
+}
+
+@media (width <= 600px) {
+  .header {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 16px;
+  }
+
+  .navigation {
+    order: 1;
+    flex-basis: 100%;
+  }
 }
 </style>

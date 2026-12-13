@@ -1,10 +1,7 @@
 <script setup lang="ts">
+import { getAccessToken } from '@core/auth/accessToken'
 import { VueQueryDevtools } from '@tanstack/vue-query-devtools'
 import { client } from './generated/courses-api/client.gen'
-
-function getAccessToken() {
-  return localStorage.getItem('accessToken') ?? undefined
-}
 
 const defaultBaseUrl = import.meta.env.DEV
   ? 'http://localhost:8000'

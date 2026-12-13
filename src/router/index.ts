@@ -1,4 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router'
+import { useCurrentUserId } from '@core/auth/useCurrentUserId'
 import {
   createRouter,
   createWebHistory,
@@ -25,6 +26,18 @@ const routes: RouteRecordRaw[] = [
         redirect: { name: 'catalog' },
       },
       {
+        path: 'profile',
+        name: 'profile',
+        meta: { requiresAuth: true },
+        component: () => import('../domains/profile/ProfilePage.vue'),
+      },
+      {
+        path: 'users',
+        name: 'users',
+        meta: { requiresAuth: true },
+        component: () => import('../domains/users/UsersPage.vue'),
+      },
+      {
         path: 'catalog',
         children: [
           {
@@ -49,4 +62,13 @@ export const router = createRouter({
     import.meta.env.BASE_URL,
   ),
   routes,
+})
+
+router.beforeEach((to) => {
+  if (to.meta.requiresAuth === true && !useCurrentUserId()) {
+    return {
+      name: 'login',
+      query: { redirect: to.fullPath },
+    }
+  }
 })

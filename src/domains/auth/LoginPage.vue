@@ -1,12 +1,48 @@
 <script setup lang="ts">
+import { setAccessToken } from '@core/auth/accessToken'
+import { usersKeys } from '@domains/users/api/key'
+import { useQueryClient } from '@tanstack/vue-query'
 import { UiButton, UiFormField, UiIcon } from '@ui-kit'
 import { ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { authControllerLoging } from '../../generated/courses-api'
 import AuthLayout from './ui/AuthLayout.vue'
 
 const email = ref('')
 const password = ref('')
+const isPending = ref(false)
+const router = useRouter()
+const route = useRoute()
+const queryClient = useQueryClient()
 
-function handleLogin() {}
+async function handleLogin() {
+  if (isPending.value) {
+    return
+  }
+
+  isPending.value = true
+  try {
+    const { data } = await authControllerLoging({
+      body: { username: email.value, password: password.value },
+    })
+    queryClient.removeQueries({
+      queryKey: usersKeys.all,
+    })
+    setAccessToken(data.access_token)
+
+    const redirect = route.query.redirect as string
+    const target = redirect.startsWith('/')
+      ? router.resolve(redirect)
+      : undefined
+    const destination = target?.meta.requiresAuth === true
+      ? target.fullPath
+      : { name: 'catalog' }
+    await router.replace(destination)
+  }
+  finally {
+    isPending.value = false
+  }
+}
 </script>
 
 <template>
@@ -27,9 +63,8 @@ function handleLogin() {}
           v-model="email"
           label="Email"
           name="email"
-          type="email"
           autocomplete="username"
-          placeholder="name@example.com"
+          placeholder="username"
           required
         />
         <UiFormField
@@ -46,6 +81,7 @@ function handleLogin() {}
       <UiButton
         :class="$style.submit"
         label="Войти"
+        :disabled="isPending"
         type="submit"
       >
         <template #trailing>
@@ -68,6 +104,12 @@ function handleLogin() {}
 .fields {
   display: grid;
   gap: 16px;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger);
+  font: var(--body-small-font);
 }
 
 .submit {
