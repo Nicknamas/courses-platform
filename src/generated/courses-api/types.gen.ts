@@ -21,6 +21,24 @@ export type LoginDto = {
     password: string;
 };
 
+export type LoginResponseDto = {
+    access_token: string;
+};
+
+export type UserProfileDto = {
+    id: string;
+    username: string;
+    firstName: string;
+    lastName: string;
+    role: 'User' | 'Admin';
+};
+
+export type UpdateProfileDto = {
+    firstName: string;
+    lastName: string;
+    username: string;
+};
+
 export type CreateCohortDto = {
     number: number;
     course_id: string;
@@ -181,8 +199,49 @@ export type AuthControllerLogingData = {
 };
 
 export type AuthControllerLogingResponses = {
-    200: unknown;
+    200: LoginResponseDto;
 };
+
+export type AuthControllerLogingResponse = AuthControllerLogingResponses[keyof AuthControllerLogingResponses];
+
+export type UsersControllerFindAllData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/users';
+};
+
+export type UsersControllerFindAllResponses = {
+    200: Array<UserProfileDto>;
+};
+
+export type UsersControllerFindAllResponse = UsersControllerFindAllResponses[keyof UsersControllerFindAllResponses];
+
+export type UsersControllerFindCurrentData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/users/me';
+};
+
+export type UsersControllerFindCurrentResponses = {
+    200: UserProfileDto;
+};
+
+export type UsersControllerFindCurrentResponse = UsersControllerFindCurrentResponses[keyof UsersControllerFindCurrentResponses];
+
+export type UsersControllerUpdateCurrentData = {
+    body: UpdateProfileDto;
+    path?: never;
+    query?: never;
+    url: '/api/users/me';
+};
+
+export type UsersControllerUpdateCurrentResponses = {
+    200: UserProfileDto;
+};
+
+export type UsersControllerUpdateCurrentResponse = UsersControllerUpdateCurrentResponses[keyof UsersControllerUpdateCurrentResponses];
 
 export type CohortsControllerFindAllData = {
     body?: never;
