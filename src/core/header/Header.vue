@@ -1,29 +1,24 @@
 <script setup lang="ts">
-import type { RouteLocationRaw } from 'vue-router'
 import { UiAvatar, UiButton, UiIcon, UiLogo } from '@ui-kit'
-import { RouterLink } from 'vue-router'
+import { computed } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 
-interface HeaderLink {
-  label: string
-  to: RouteLocationRaw
+const route = useRoute()
+
+const links = [
+  {
+    label: 'Каталог',
+    to: { name: 'catalog' },
+  },
+]
+
+const student = {
+  userName: 'Алексей К.',
+  userRole: 'Слушатель',
+  initials: 'АК',
 }
 
-interface Props {
-  links?: HeaderLink[]
-  userName?: string
-  userRole?: string
-  initials?: string
-}
-
-interface Emits {
-  login: []
-  register: []
-  profile: []
-}
-
-const { links, userName, userRole, initials } = defineProps<Props>()
-
-const emit = defineEmits<Emits>()
+const isStudentHeader = computed(() => route.meta.studentHeader === true)
 </script>
 
 <template>
@@ -39,7 +34,7 @@ const emit = defineEmits<Emits>()
     >
       <RouterLink
         v-for="link in links"
-        :key="link.label"
+        :key="link.to.name"
         :to="link.to"
         :class="$style.link"
         :active-class="$style.active"
@@ -48,33 +43,32 @@ const emit = defineEmits<Emits>()
       </RouterLink>
     </nav>
     <div :class="$style.actions">
-      <template v-if="!userName">
+      <template v-if="!isStudentHeader">
         <UiButton
           label="Войти"
           variant="ghost"
-          @click="emit('login')"
+          :to="{ name: 'login' }"
         />
         <UiButton
           :class="$style.registration"
           label="Регистрация"
-          @click="emit('register')"
+          :to="{ name: 'register' }"
         />
       </template>
       <button
         v-else
         :class="$style.user"
         type="button"
-        @click="emit('profile')"
       >
         <UiAvatar
-          :initials="initials"
+          :initials="student.initials"
         />
         <div :class="$style.userDetails">
           <p :class="$style.userName">
-            {{ userName }}
+            {{ student.userName }}
           </p>
           <p :class="$style.userRole">
-            {{ userRole }}
+            {{ student.userRole }}
           </p>
         </div>
         <UiIcon

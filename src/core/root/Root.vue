@@ -1,18 +1,11 @@
 <script lang="ts" setup>
 import Header from '@core/header'
-import { useTemplateRef, watch } from 'vue'
-import { RouterView, useRoute, useRouter } from 'vue-router'
+import { computed, useTemplateRef, watch } from 'vue'
+import { RouterView, useRoute } from 'vue-router'
 
 const route = useRoute()
-const router = useRouter()
 const contentElement = useTemplateRef<HTMLDivElement>('contentElement')
-
-const headerLinks = [
-  {
-    label: 'Каталог',
-    to: { name: 'catalog' },
-  },
-]
+const isLessonLayout = computed(() => route.name === 'lesson')
 
 watch(() => route.fullPath, () => {
   contentElement.value?.scrollTo({ top: 0, left: 0 })
@@ -20,16 +13,11 @@ watch(() => route.fullPath, () => {
 </script>
 
 <template>
-  <div :class="$style.root">
-    <Header
-      :links="headerLinks"
-      @login="router.push({ name: 'login' })"
-      @register="router.push({ name: 'register' })"
-    />
-
+  <div :class="[$style.root, isLessonLayout && $style.lessonLayout]">
+    <Header />
     <div
       ref="contentElement"
-      :class="$style.content"
+      :class="[$style.content, isLessonLayout && $style.lessonContent]"
     >
       <RouterView />
     </div>
@@ -44,7 +32,16 @@ watch(() => route.fullPath, () => {
   overflow: hidden;
 }
 
+.lessonLayout {
+  grid-template-columns: minmax(1280px, 1fr);
+  overflow-x: auto;
+}
+
 .content {
   overflow: auto;
+}
+
+.lessonContent {
+  overflow: hidden;
 }
 </style>
