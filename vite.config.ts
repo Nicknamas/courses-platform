@@ -6,7 +6,9 @@ import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [
+    vue(),
+  ],
   resolve: {
     alias: {
       '@ui-kit': fileURLToPath(new URL('./src/ui-kit', import.meta.url)),
@@ -14,4 +16,5 @@ export default defineConfig({
       '@domains': fileURLToPath(new URL('./src/domains', import.meta.url)),
     },
   },
+  base: '/pa',
 })
