@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { UiButton, UiFormField, UiIcon } from '@ui-kit'
 import { ref, useId } from 'vue'
+import { useRouter } from 'vue-router'
+import { authControllerRegister } from '../../generated/courses-api'
 import AuthLayout from './ui/AuthLayout.vue'
 
 type RegistrationRole = 'learner' | 'author'
@@ -9,16 +11,50 @@ const selectedRole = ref<RegistrationRole>('learner')
 
 const roleGroupId = useId()
 
-const name = ref('')
+const firstName = ref('')
+const lastName = ref('')
 const email = ref('')
 const password = ref('')
+const isPending = ref(false)
+const router = useRouter()
 
 const roles = [
   { value: 'learner', label: 'Слушатель', icon: 'book' },
   { value: 'author', label: 'Автор', icon: 'edit' },
 ] as const
 
-function handleRegister() {}
+async function handleRegister() {
+  const givenName = firstName.value.trim()
+  const familyName = lastName.value.trim()
+  if (isPending.value || !givenName || !familyName) {
+    return
+  }
+
+  isPending.value = true
+  const isAuthor = selectedRole.value === 'author'
+  try {
+    await authControllerRegister({
+      body: {
+        firstName: givenName,
+        lastName: familyName,
+        username: email.value,
+        password: password.value,
+        role: isAuthor ? 'Author' : 'User',
+      },
+    })
+    const query = isAuthor
+      ? { redirect: router.resolve({ name: 'author-courses' }).fullPath }
+      : {}
+
+    await router.replace({
+      name: 'login',
+      query,
+    })
+  }
+  finally {
+    isPending.value = false
+  }
+}
 </script>
 
 <template>
@@ -78,11 +114,19 @@ function handleRegister() {}
 
       <div :class="$style.fields">
         <UiFormField
-          v-model="name"
+          v-model="firstName"
           label="Имя"
-          name="name"
-          autocomplete="name"
-          placeholder="Как к вам обращаться"
+          name="firstName"
+          autocomplete="given-name"
+          placeholder="Ваше имя"
+          required
+        />
+        <UiFormField
+          v-model="lastName"
+          label="Фамилия"
+          name="lastName"
+          autocomplete="family-name"
+          placeholder="Ваша фамилия"
           required
         />
         <UiFormField
@@ -107,7 +151,8 @@ function handleRegister() {}
 
       <UiButton
         :class="$style.submit"
-        label="Создать аккаунт"
+        :label="isPending ? 'Создание…' : 'Создать аккаунт'"
+        :disabled="isPending || !firstName.trim() || !lastName.trim()"
         type="submit"
       >
         <template #trailing>
@@ -125,6 +170,12 @@ function handleRegister() {}
 .form {
   display: grid;
   gap: 16px;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger);
+  font: var(--body-small-font);
 }
 
 .roles {

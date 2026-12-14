@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { setAccessToken } from '@core/auth/accessToken'
+import { authorCourseKeys } from '@domains/author-courses/api/key'
 import { usersKeys } from '@domains/users/api/key'
 import { useQueryClient } from '@tanstack/vue-query'
 import { UiButton, UiFormField, UiIcon } from '@ui-kit'
@@ -27,6 +28,9 @@ async function handleLogin() {
     })
     queryClient.removeQueries({
       queryKey: usersKeys.all,
+    })
+    queryClient.removeQueries({
+      queryKey: authorCourseKeys.all,
     })
     setAccessToken(data.access_token)
 
