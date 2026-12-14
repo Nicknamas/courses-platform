@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { CourseLesson } from '../model/courseDetails'
+import type { LessonLink } from '../../lessons/model/lesson'
 import { UiBadge, UiIcon } from '@ui-kit'
+import { RouterLink } from 'vue-router'
 
 interface Props {
-  lessons: CourseLesson[]
+  lessons?: LessonLink[]
 }
 
 const { lessons } = defineProps<Props>()
@@ -14,27 +15,29 @@ const { lessons } = defineProps<Props>()
     <p :class="$style.title">
       Программа курса
     </p>
-    <p :class="$style.description">
-      Даты считаются от старта потока. Урок откроется, только когда пройден предыдущий и наступил его день.
+    <p
+      v-if="!lessons?.length"
+      :class="$style.description"
+    >
+      В этом потоке пока нет уроков.
     </p>
-
-    <div :class="$style.lessons">
+    <div v-else>
       <div
-        v-for="(lesson, index) in lessons"
-        :key="lesson.title"
+        v-for="lesson in lessons"
+        :key="lesson.id"
         :class="$style.lesson"
       >
         <p :class="$style.number">
-          {{ String(index + 1).padStart(2, '0') }}
+          {{ lesson.number }}
         </p>
 
         <div :class="$style.lessonDetails">
-          <p :class="$style.lessonTitle">
+          <RouterLink
+            :class="$style.lessonTitle"
+            :to="lesson.to"
+          >
             {{ lesson.title }}
-          </p>
-          <p :class="$style.lessonDescription">
-            {{ lesson.assignmentDays ? 'Теория + задание с проверкой автором' : 'Теория' }}
-          </p>
+          </RouterLink>
         </div>
 
         <div :class="$style.schedule">
@@ -49,23 +52,6 @@ const { lessons } = defineProps<Props>()
               />
             </template>
           </UiBadge>
-          <UiBadge
-            v-if="lesson.assignmentDays"
-            :label="`${lesson.assignmentDays} ${lesson.assignmentDays === 3 ? 'дня' : 'дней'} на сдачу`"
-            tone="accent"
-          >
-            <template #leading>
-              <UiIcon
-                name="clock"
-                :size="14"
-              />
-            </template>
-          </UiBadge>
-          <UiIcon
-            :class="$style.lock"
-            name="lock"
-            :size="16"
-          />
         </div>
       </div>
     </div>
@@ -118,24 +104,24 @@ const { lessons } = defineProps<Props>()
 }
 
 .lessonDetails .lessonTitle {
-  margin: 0;
+  color: var(--color-text);
   font: var(--label-font);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
 }
 
-.lessonDetails .lessonDescription {
-  margin: 4px 0 0;
-  color: var(--color-body);
-  font: var(--meta-font);
+.lessonDetails .lessonTitle:hover {
+  color: var(--color-accent-deep);
+}
+
+.lessonDetails .lessonTitle:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 .schedule {
-  display: flex;
   flex-shrink: 0;
-  align-items: center;
-  gap: 8px;
-}
-
-.schedule .lock {
-  color: var(--color-muted);
 }
 </style>

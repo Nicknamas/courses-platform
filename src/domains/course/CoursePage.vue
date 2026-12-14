@@ -1,68 +1,78 @@
 <script setup lang="ts">
-import { UiBadge, UiIcon, UiLevel, UiTechTag } from '@ui-kit'
-import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
-import { courseCategories, demoCourses } from '../catalog/model/courses'
-import { demoCourseDetails } from './model/courseDetails'
-import CourseEnrollment from './ui/CourseEnrollment.vue'
-import CourseProgram from './ui/CourseProgram.vue'
+import type { Cohort, Course } from '../../generated/courses-api'
+import { categoryListOptions } from '@domains/categories/api/queries'
+import { cohortListOptions } from '@domains/cohorts/api/queries'
+import { useQuery } from '@tanstack/vue-query'
+import { UiBadge, UiIcon, UiLevel } from '@ui-kit'
+import { computed, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import { lessonListOptions } from '../lessons/api/queries'
+import { toLessonLinks } from '../lessons/model/lesson'
+import { courseDetailOptions } from './api/queries'
+import { courseLevelLabels } from './model/level'
+import { CourseCohorts, CourseProgram } from './ui'
 
-interface Props {
-  courseId: string
-}
+const route = useRoute()
+const courseId = computed(() => route.params.courseId as string)
 
-const { courseId } = defineProps<Props>()
-
-const course = computed(() => {
-  return demoCourses.find(course => course.id === courseId)
+const { data: course } = useQuery(courseDetailOptions(courseId))
+const { data: categories } = useQuery(categoryListOptions())
+const { data: cohorts } = useQuery({
+  ...cohortListOptions(courseId, true),
+  enabled: () => course.value !== undefined,
 })
 
-const courseDetails = computed(() => {
-  return demoCourseDetails[courseId]
-})
+const selectedCohort = ref<Cohort>()
+
+const { data: lessonSummaries } = useQuery(lessonListOptions(() => selectedCohort.value?.id))
 
 const categoryName = computed(() => {
-  return courseCategories.find(category => category.id === course.value?.category)?.label
+  const category = categories.value?.find(category => category.id === course.value?.category_id)
+
+  return category?.name
 })
 
-const assignmentCount = computed(() => {
-  let count = 0
+const lessons = computed(() => {
+  const cohortId = selectedCohort.value?.id
 
-  for (const lesson of courseDetails.value?.lessons ?? []) {
-    if (lesson.assignmentDays) {
-      count += 1
-    }
+  if (!cohortId) {
+    return
   }
 
-  return count
+  const summaries = lessonSummaries.value
+
+  if (!summaries) {
+    return
+  }
+
+  return toLessonLinks(summaries, courseId.value)
 })
 
-const assignmentLabel = computed(() => {
-  const count = assignmentCount.value
-  const lastTwoDigits = count % 100
-  const lastDigit = count % 10
+const lessonPlural = new Intl.PluralRules('ru')
 
-  if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
-    return `${count} заданий`
+const lessonCountLabel = computed(() => {
+  const count = lessons.value?.length ?? 0
+  const form = lessonPlural.select(count)
+
+  if (form === 'one') {
+    return `${count} урок`
   }
 
-  if (lastDigit === 1) {
-    return `${count} задание`
+  if (form === 'few') {
+    return `${count} урока`
   }
 
-  if (lastDigit >= 2 && lastDigit <= 4) {
-    return `${count} задания`
-  }
-
-  return `${count} заданий`
+  return `${count} уроков`
 })
 
-function handleEnroll() {}
+watch(courseId, () => {
+  selectedCohort.value = undefined
+})
 </script>
 
 <template>
   <main
-    v-if="course && courseDetails"
+    v-if="course"
     :class="$style.page"
   >
     <div :class="$style.content">
@@ -78,36 +88,31 @@ function handleEnroll() {}
             name="chevronRight"
             :size="12"
           />
-          <p :class="$style.category">
-            {{ categoryName }}
-          </p>
-          <UiIcon
-            name="chevronRight"
-            :size="12"
-          />
+          <template v-if="categoryName">
+            <p :class="$style.category">
+              {{ categoryName }}
+            </p>
+            <UiIcon
+              name="chevronRight"
+              :size="12"
+            />
+          </template>
           <p :class="$style.breadcrumbTitle">
             {{ course.title }}
           </p>
         </nav>
 
-        <div :class="$style.tags">
-          <UiTechTag
-            v-for="tag in course.tags"
-            :key="tag"
-            :label="tag"
-          />
-        </div>
-
         <p :class="$style.title">
           {{ course.title }}
         </p>
         <p :class="$style.description">
-          {{ courseDetails.description }}
+          {{ course.description }}
         </p>
 
         <div :class="$style.statistics">
           <UiBadge
-            :label="`${courseDetails.lessons.length} уроков`"
+            v-if="lessons"
+            :label="lessonCountLabel"
             tone="neutral"
             :class="$style.statistic"
           >
@@ -118,45 +123,20 @@ function handleEnroll() {}
               />
             </template>
           </UiBadge>
-          <UiBadge
-            :label="assignmentLabel"
-            tone="neutral"
-            :class="$style.statistic"
-          >
-            <template #leading>
-              <UiIcon
-                name="file"
-                :size="14"
-              />
-            </template>
-          </UiBadge>
-          <UiLevel :value="course.level" />
+          <UiLevel :value="courseLevelLabels[course.level] as Course['level']" />
         </div>
       </div>
 
-      <CourseProgram :lessons="courseDetails.lessons" />
+      <CourseProgram
+        v-if="selectedCohort"
+        :lessons="lessons"
+      />
     </div>
 
-    <CourseEnrollment
-      :key="course.id"
-      :cohorts="courseDetails.cohorts"
-      @enroll="handleEnroll"
+    <CourseCohorts
+      v-model="selectedCohort"
+      :cohorts="cohorts ?? []"
     />
-  </main>
-
-  <main
-    v-else
-    :class="$style.notFound"
-  >
-    <p :class="$style.notFoundTitle">
-      Курс не найден
-    </p>
-    <RouterLink
-      :to="{ name: 'catalog' }"
-      :class="$style.catalogLink"
-    >
-      Вернуться в каталог
-    </RouterLink>
   </main>
 </template>
 
@@ -211,7 +191,6 @@ function handleEnroll() {}
   border-radius: 4px;
 }
 
-.tags,
 .statistics {
   display: flex;
   align-items: center;

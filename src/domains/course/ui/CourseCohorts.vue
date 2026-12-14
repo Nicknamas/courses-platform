@@ -1,32 +1,19 @@
 <script setup lang="ts">
-import type { CourseCohort } from '../model/courseDetails'
-import { UiButton, UiProgress } from '@ui-kit'
-import { computed, ref } from 'vue'
+import type { Cohort } from '../../../generated/courses-api/types.gen'
+import { UiProgress } from '@ui-kit'
+import { computed } from 'vue'
 
 interface Props {
-  cohorts: CourseCohort[]
-}
-
-interface Emits {
-  enroll: [cohort: CourseCohort]
+  cohorts: Cohort[]
 }
 
 const { cohorts } = defineProps<Props>()
+const selectedCohort = defineModel<Cohort>()
 
-const emit = defineEmits<Emits>()
-
-const selectedCohortId = ref<string>()
-
-const selectedCohort = computed(() => {
-  return cohorts.find(cohort => cohort.id === selectedCohortId.value) ?? cohorts[0]
-})
-
-const availablePlaces = computed(() => {
-  if (!selectedCohort.value) {
-    return 0
-  }
-
-  return Math.max(0, selectedCohort.value.capacity - selectedCohort.value.enrolled)
+const dateFormat = new Intl.DateTimeFormat('ru', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
 })
 
 const occupancyPercentage = computed(() => {
@@ -39,7 +26,7 @@ const occupancyPercentage = computed(() => {
   ))
 })
 
-function getAvailablePlacesLabel(cohort: CourseCohort) {
+function getAvailablePlacesLabel(cohort: Cohort) {
   const count = Math.max(0, cohort.capacity - cohort.enrolled)
   const lastTwoDigits = count % 100
   const lastDigit = count % 10
@@ -66,7 +53,16 @@ function getAvailablePlacesLabel(cohort: CourseCohort) {
 
 <template>
   <aside :class="$style.enrollment">
-    <fieldset :class="$style.cohorts">
+    <p
+      v-if="!cohorts.length"
+      :class="$style.description"
+    >
+      У курса пока нет потоков.
+    </p>
+    <fieldset
+      v-else
+      :class="$style.cohorts"
+    >
       <legend :class="$style.title">
         Выберите поток
       </legend>
@@ -85,7 +81,7 @@ function getAvailablePlacesLabel(cohort: CourseCohort) {
           :value="cohort.id"
           name="course-cohort"
           type="radio"
-          @change="selectedCohortId = cohort.id"
+          @change="selectedCohort = cohort"
         >
 
         <div :class="$style.cohortDetails">
@@ -93,7 +89,7 @@ function getAvailablePlacesLabel(cohort: CourseCohort) {
             Поток #{{ cohort.number }}
           </p>
           <p :class="$style.dates">
-            Старт {{ cohort.startDate }} · финиш {{ cohort.endDate }}
+            Старт {{ dateFormat.format(new Date(cohort.start_date)) }} · финиш {{ dateFormat.format(new Date(cohort.end_date)) }}
           </p>
         </div>
 
@@ -103,23 +99,13 @@ function getAvailablePlacesLabel(cohort: CourseCohort) {
       </label>
     </fieldset>
 
-    <template v-if="selectedCohort">
-      <UiProgress
-        :class="$style.progress"
-        :label="`Занято ${selectedCohort.enrolled} из ${selectedCohort.capacity} мест`"
-        :value="occupancyPercentage"
-        :expected="0"
-      />
-      <UiButton
-        :class="$style.enrollButton"
-        :label="availablePlaces ? `Записаться на поток #${selectedCohort.number}` : 'Мест нет'"
-        :disabled="!availablePlaces"
-        @click="emit('enroll', selectedCohort)"
-      />
-      <p :class="$style.description">
-        Урок 01 откроется {{ selectedCohort.firstLessonDate }}. Остальные — по очереди и по расписанию потока.
-      </p>
-    </template>
+    <UiProgress
+      v-if="selectedCohort"
+      :class="$style.progress"
+      :label="`Занято ${selectedCohort.enrolled} из ${selectedCohort.capacity} мест`"
+      :value="occupancyPercentage"
+      :expected="0"
+    />
   </aside>
 </template>
 
@@ -209,10 +195,6 @@ function getAvailablePlacesLabel(cohort: CourseCohort) {
 }
 
 .enrollment .progress {
-  width: 100%;
-}
-
-.enrollment .enrollButton {
   width: 100%;
 }
 
