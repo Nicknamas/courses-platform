@@ -9,7 +9,7 @@ export interface LessonLink {
   to: RouteLocationRaw
 }
 
-export function toLessonLinks(lessons: LessonSummary[], courseId: string, cohortId: string): LessonLink[] {
+export function toLessonLinks(lessons: LessonSummary[], courseId: string): LessonLink[] {
   const links: LessonLink[] = []
 
   for (const { id, title, day } of lessons) {
@@ -23,7 +23,6 @@ export function toLessonLinks(lessons: LessonSummary[], courseId: string, cohort
       to: {
         name: 'lesson',
         params: { courseId, lessonId: id },
-        query: { cohortId },
       },
     })
   }

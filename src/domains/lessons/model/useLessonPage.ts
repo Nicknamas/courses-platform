@@ -21,7 +21,6 @@ export function useLessonPage() {
   const courseTitle = computed(() => course.value?.title)
 
   const lessonId = computed(() => route.params.lessonId as string)
-  const requestedCohortId = computed(() => route.query.cohortId)
   const content = useQuery(lessonContentOptions(() => course.value ? lessonId.value : undefined))
 
   const cohort = computed(() => {
@@ -30,10 +29,6 @@ export function useLessonPage() {
     }
 
     const cohortId = content.data.value?.cohort_id
-    if (!cohortId || (requestedCohortId.value !== undefined && requestedCohortId.value !== cohortId)) {
-      return undefined
-    }
-
     return cohorts.data.value?.find(item => item.id === cohortId)
   })
 
@@ -45,7 +40,7 @@ export function useLessonPage() {
       return []
     }
 
-    return toLessonLinks(lessonList.data.value, courseId.value, cohortId)
+    return toLessonLinks(lessonList.data.value, courseId.value)
   })
 
   const currentIndex = computed(() => lessons.value.findIndex(lesson => lesson.id === lessonId.value))
