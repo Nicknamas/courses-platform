@@ -49,9 +49,38 @@ const routes: RouteRecordRaw[] = [
             path: ':courseId',
             name: 'course',
             component: () => import('../domains/course/CoursePage.vue'),
+          },
+        ],
+      },
+      {
+        path: 'my-courses',
+        name: 'author-workspace',
+        meta: { requiresAuth: true },
+        component: () => import('../domains/author-courses'),
+        children: [
+          {
+            path: '',
+            name: 'author-courses',
+            component: () => import('../domains/author-courses/list'),
+          },
+          {
+            path: 'new',
+            name: 'author-course-new',
+            component: () => import('../domains/author-courses/create'),
+          },
+          {
+            path: ':courseId/edit',
+            name: 'author-course-edit',
+            component: () => import('../domains/author-courses/edit'),
             props: true,
           },
         ],
+      },
+      {
+        path: 'my-courses/:courseId/lesson-:lessonId',
+        name: 'lesson',
+        component: () => import('../domains/lessons/LessonPage.vue'),
+        meta: { studentHeader: true },
       },
     ],
   },
