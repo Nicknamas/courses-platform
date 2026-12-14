@@ -1,17 +1,15 @@
 <script setup lang="ts">
-import type { Course } from '../../generated/courses-api/types.gen'
+import type { Course } from '../../generated/courses-api'
+import { categoryListOptions } from '@domains/categories/api/queries'
+import { publishedCourseListOptions } from '@domains/course/api/queries'
 import { useQuery } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
-import {
-  categoriesControllerFindAllOptions,
-  coursesControllerFindAllOptions,
-} from '../../generated/courses-api/@tanstack/vue-query.gen'
 import { CatalogCategories, CatalogFilters, CatalogResults, CatalogSearch } from './blocks'
 
 type CourseLevel = Course['level']
 
-const { data: courses } = useQuery(coursesControllerFindAllOptions({ query: { isPublished: true } }))
-const { data: categories } = useQuery(categoriesControllerFindAllOptions())
+const { data: courses } = useQuery(publishedCourseListOptions())
+const { data: categories } = useQuery(categoryListOptions())
 
 const searchText = ref('')
 const searchTerm = ref('')
