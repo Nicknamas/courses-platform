@@ -1,4 +1,6 @@
-import { queryOptions, skipToken } from '@tanstack/vue-query'
+import type { EntityId } from '@core/entityId'
+import { queryOptions } from '@tanstack/vue-query'
+import { toValue } from 'vue'
 import { usersControllerFindAll, usersControllerFindOne } from '../../../generated/courses-api'
 import { usersKeys } from './keys'
 
@@ -15,15 +17,14 @@ export function usersListOptions() {
   })
 }
 
-export function usersCurrentOptions(userId: string | undefined) {
+export function usersCurrentOptions(userId: EntityId<string | undefined>) {
   return queryOptions({
     queryKey: usersKeys.current(userId),
-    queryFn: userId === undefined
-      ? skipToken
-      : async () => {
-        const { data } = await usersControllerFindOne({ path: { userId } })
-        return data
-      },
+    enabled: () => toValue(userId) !== undefined,
+    queryFn: async () => {
+      const { data } = await usersControllerFindOne({ path: { userId: toValue(userId)! } })
+      return data
+    },
     staleTime: DEFAULT_STALE_TIME,
   })
 }
