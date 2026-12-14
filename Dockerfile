@@ -6,7 +6,7 @@ COPY package*.json .
 
 RUN npm ci
 
-COPY index.html *.config.ts tsconfig*.json .env ./
+COPY index.html *.config.ts tsconfig*.json ./
 COPY public public
 COPY src src
 

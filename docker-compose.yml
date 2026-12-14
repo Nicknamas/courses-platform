@@ -4,3 +4,13 @@ services:
     build: .
     ports:
       - '80:80'
+    networks:
+      app_net:
+    environment:
+      - OPENAPI_SCHEMA_URL=http://194.55.236.239:8000/api/docs-json
+      - VITE_API_URL=http://194.55.236.239:8000
+
+networks:
+  app_net:
+    external: true
+
