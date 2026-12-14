@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
 import { usersListOptions } from './api/queries'
+import { userRoleLabels } from './model/role'
 
 const { data: users } = useQuery(usersListOptions())
 </script>
@@ -32,7 +33,7 @@ const { data: users } = useQuery(usersListOptions())
           >
             <td>{{ user.firstName }} {{ user.lastName }}</td>
             <td>{{ user.username }}</td>
-            <td>{{ user.role === 'Admin' ? 'Администратор' : 'Слушатель' }}</td>
+            <td>{{ userRoleLabels[user.role] }}</td>
           </tr>
         </tbody>
       </table>
