@@ -5,6 +5,7 @@ export type ClientOptions = {
 };
 
 export type RegisterDto = {
+    role: 'User' | 'Author';
     username: string;
     password: string;
     firstName: string;
@@ -25,34 +26,35 @@ export type LoginResponseDto = {
     access_token: string;
 };
 
-export type UserProfileDto = {
+export type UserDto = {
     id: string;
     username: string;
     firstName: string;
     lastName: string;
-    role: 'User' | 'Admin';
+    role: 'User' | 'Admin' | 'Author';
 };
 
-export type UpdateProfileDto = {
+export type UserUpdateDto = {
     firstName: string;
     lastName: string;
     username: string;
 };
 
 export type CreateCohortDto = {
+    mentor_id: string;
+    is_published: boolean;
     number: number;
     course_id: string;
     capacity: number;
-    enrolled: number;
     start_date: string;
     end_date: string;
-    mentor_id: string;
 };
 
 export type Cohort = {
     id: string;
     number: number;
     course_id: string;
+    is_published: boolean;
     capacity: number;
     enrolled: number;
     start_date: string;
@@ -63,13 +65,13 @@ export type Cohort = {
 };
 
 export type UpdateCohortDto = {
+    mentor_id?: string;
+    is_published?: boolean;
     number?: number;
     course_id?: string;
     capacity?: number;
-    enrolled?: number;
     start_date?: string;
     end_date?: string;
-    mentor_id?: string;
 };
 
 export type CreateLessonDto = {
@@ -107,6 +109,8 @@ export type UpdateLessonDto = {
 
 export type CreateCourseDto = {
     level: 'Junior' | 'Middle' | 'Senior';
+    author_id: string;
+    is_published: boolean;
     title: string;
     description: string;
     category_id: string;
@@ -118,12 +122,16 @@ export type Course = {
     description: string;
     level: 'Junior' | 'Middle' | 'Senior';
     category_id: string;
+    author_id: string | null;
+    is_published: boolean;
     createdAt: string;
     updatedAt: string;
 };
 
 export type UpdateCourseDto = {
     level?: 'Junior' | 'Middle' | 'Senior';
+    author_id?: string;
+    is_published?: boolean;
     title?: string;
     description?: string;
     category_id?: string;
@@ -212,41 +220,46 @@ export type UsersControllerFindAllData = {
 };
 
 export type UsersControllerFindAllResponses = {
-    200: Array<UserProfileDto>;
+    200: Array<UserDto>;
 };
 
 export type UsersControllerFindAllResponse = UsersControllerFindAllResponses[keyof UsersControllerFindAllResponses];
 
-export type UsersControllerFindCurrentData = {
+export type UsersControllerFindOneData = {
     body?: never;
-    path?: never;
+    path: {
+        userId: string;
+    };
     query?: never;
-    url: '/api/users/me';
+    url: '/api/users/{userId}';
 };
 
-export type UsersControllerFindCurrentResponses = {
-    200: UserProfileDto;
+export type UsersControllerFindOneResponses = {
+    200: UserDto;
 };
 
-export type UsersControllerFindCurrentResponse = UsersControllerFindCurrentResponses[keyof UsersControllerFindCurrentResponses];
+export type UsersControllerFindOneResponse = UsersControllerFindOneResponses[keyof UsersControllerFindOneResponses];
 
-export type UsersControllerUpdateCurrentData = {
-    body: UpdateProfileDto;
-    path?: never;
+export type UsersControllerUpdateData = {
+    body: UserUpdateDto;
+    path: {
+        userId: string;
+    };
     query?: never;
-    url: '/api/users/me';
+    url: '/api/users/{userId}';
 };
 
-export type UsersControllerUpdateCurrentResponses = {
-    200: UserProfileDto;
+export type UsersControllerUpdateResponses = {
+    200: UserDto;
 };
 
-export type UsersControllerUpdateCurrentResponse = UsersControllerUpdateCurrentResponses[keyof UsersControllerUpdateCurrentResponses];
+export type UsersControllerUpdateResponse = UsersControllerUpdateResponses[keyof UsersControllerUpdateResponses];
 
 export type CohortsControllerFindAllData = {
     body?: never;
     path?: never;
     query?: {
+        isPublished?: boolean;
         courseId?: string;
     };
     url: '/api/cohorts';
@@ -389,6 +402,7 @@ export type CoursesControllerFindAllData = {
     body?: never;
     path?: never;
     query?: {
+        isPublished?: boolean;
         categoryId?: string;
     };
     url: '/api/courses';
