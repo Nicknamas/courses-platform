@@ -10,14 +10,9 @@ export interface LessonLink {
 }
 
 export function toLessonLinks(lessons: LessonSummary[], courseId: string, cohortId: string): LessonLink[] {
-  const sortedLessons = lessons.slice().sort((a, b) => {
-    const dayDifference = a.day - b.day
-    return dayDifference || a.id.localeCompare(b.id)
-  })
-
   const links: LessonLink[] = []
 
-  for (const { id, title, day } of sortedLessons) {
+  for (const { id, title, day } of lessons) {
     const number = String(links.length + 1).padStart(2, '0')
 
     links.push({

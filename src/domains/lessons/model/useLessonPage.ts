@@ -11,43 +11,33 @@ export function useLessonPage() {
 
   const courseId = computed(() => route.params.courseId as string)
 
-  const course = useQuery(() => courseDetailOptions(courseId.value))
+  const { data: course } = useQuery(courseDetailOptions(courseId))
 
-  const publishedCourse = computed(() => {
-    const data = course.data.value
-    return data?.is_published && data.id === courseId.value
-      ? data
-      : undefined
+  const cohorts = useQuery({
+    ...cohortListOptions(courseId, true),
+    enabled: () => course.value !== undefined,
   })
 
-  const cohorts = useQuery(() => ({
-    ...cohortListOptions(courseId.value, true),
-    enabled: publishedCourse.value !== undefined,
-  }))
+  const courseTitle = computed(() => course.value?.title)
 
-  const courseTitle = computed(() => publishedCourse.value?.title)
+  const lessonId = computed(() => route.params.lessonId as string)
+  const requestedCohortId = computed(() => route.query.cohortId)
+  const content = useQuery(lessonContentOptions(() => course.value ? lessonId.value : undefined))
 
   const cohort = computed(() => {
-    const courseCohorts = cohorts.data.value
-    if (!publishedCourse.value || !courseCohorts) {
+    if (!course.value) {
       return undefined
     }
 
-    const cohortId = route.query.cohortId
-    if (typeof cohortId === 'string') {
-      return courseCohorts.find(item => item.id === cohortId)
+    const cohortId = content.data.value?.cohort_id
+    if (!cohortId || (requestedCohortId.value !== undefined && requestedCohortId.value !== cohortId)) {
+      return undefined
     }
 
-    let latest = courseCohorts[0]
-    for (const item of courseCohorts) {
-      if (!latest || item.number > latest.number || (item.number === latest.number && item.id.localeCompare(latest.id) < 0)) {
-        latest = item
-      }
-    }
-    return latest
+    return cohorts.data.value?.find(item => item.id === cohortId)
   })
 
-  const lessonList = useQuery(() => lessonListOptions(cohort.value?.id))
+  const lessonList = useQuery(lessonListOptions(() => cohort.value?.id))
 
   const lessons = computed(() => {
     const cohortId = cohort.value?.id
@@ -58,13 +48,14 @@ export function useLessonPage() {
     return toLessonLinks(lessonList.data.value, courseId.value, cohortId)
   })
 
-  const currentIndex = computed(() => lessons.value.findIndex(lesson => lesson.id === route.params.lessonId))
+  const currentIndex = computed(() => lessons.value.findIndex(lesson => lesson.id === lessonId.value))
 
   const current = computed(() => lessons.value[currentIndex.value])
   const previous = computed(() => lessons.value[currentIndex.value - 1])
-  const next = computed(() => lessons.value[currentIndex.value + 1])
+  const next = computed(() => current.value
+    ? lessons.value[currentIndex.value + 1]
+    : undefined)
 
-  const content = useQuery(() => lessonContentOptions(current.value?.id))
   const markdown = computed(() => content.data.value?.data)
 
   return {
