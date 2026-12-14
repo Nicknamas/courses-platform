@@ -34,6 +34,7 @@ async function handleRegister() {
   const isAuthor = selectedRole.value === 'author'
   try {
     await authControllerRegister({
+      baseUrl: import.meta.env.VITE_API_URL,
       body: {
         firstName: givenName,
         lastName: familyName,

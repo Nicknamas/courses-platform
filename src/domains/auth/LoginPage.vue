@@ -24,6 +24,7 @@ async function handleLogin() {
   isPending.value = true
   try {
     const { data } = await authControllerLoging({
+      baseUrl: import.meta.env.VITE_API_URL,
       body: { username: email.value, password: password.value },
     })
     queryClient.removeQueries({
