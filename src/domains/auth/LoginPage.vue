@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { setAccessToken } from '@core/auth/accessToken'
-import { authorCourseKeys } from '@domains/author-courses/api/key'
-import { usersKeys } from '@domains/users/api/key'
+import { authorCourseKeys } from '@domains/author-courses/api/keys'
+import { usersKeys } from '@domains/users/api/keys'
 import { useQueryClient } from '@tanstack/vue-query'
 import { UiButton, UiFormField, UiIcon } from '@ui-kit'
 import { ref } from 'vue'
