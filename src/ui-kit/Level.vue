@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import type { Course } from '../generated/courses-api'
+
 interface Props {
-  value?: 'junior' | 'middle' | 'senior'
+  value?: Course['level']
 }
 
-const { value = 'middle' } = defineProps<Props>()
+const { value = 'Middle' } = defineProps<Props>()
 
-const levels = ['junior', 'middle', 'senior'] as const
+const levels: Course['level'][] = ['Junior', 'Middle', 'Senior'] as const
 </script>
 
 <template>

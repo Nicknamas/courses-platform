@@ -11,6 +11,7 @@ interface Props {
   type?: 'text' | 'email' | 'password'
   name?: string
   autocomplete?: string
+  maxlength?: number
   required?: boolean
 }
 
@@ -28,6 +29,7 @@ const {
   type = 'text',
   name,
   autocomplete,
+  maxlength,
   required = false,
 } = defineProps<Props>()
 
@@ -50,6 +52,7 @@ const controlId = useId()
       :value="modelValue"
       :name="name"
       :autocomplete="autocomplete"
+      :maxlength="maxlength"
       :required="required"
       :placeholder="placeholder"
       @input="
@@ -64,6 +67,7 @@ const controlId = useId()
       :value="modelValue"
       :name="name"
       :autocomplete="autocomplete"
+      :maxlength="maxlength"
       :required="required"
       :placeholder="placeholder"
       @input="
