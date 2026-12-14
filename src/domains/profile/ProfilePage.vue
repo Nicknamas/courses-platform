@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { useCurrentUserId } from '@core/auth/useCurrentUserId'
-import { usersKeys } from '@domains/users/api/key'
+import { usersKeys } from '@domains/users/api/keys'
 import { usersCurrentOptions } from '@domains/users/api/queries'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { UiButton, UiFormField } from '@ui-kit'
 import { reactive, watch } from 'vue'
-import { usersControllerUpdateCurrentMutation } from '../../generated/courses-api/@tanstack/vue-query.gen'
+import { usersControllerUpdateMutation } from '../../generated/courses-api/@tanstack/vue-query.gen'
 
 const userId = useCurrentUserId()
 const queryClient = useQueryClient()
@@ -14,7 +14,7 @@ const profileOptions = usersCurrentOptions(userId)
 const { data: user } = useQuery(profileOptions)
 
 const { mutate: save, isPending: isSaving } = useMutation({
-  ...usersControllerUpdateCurrentMutation(),
+  ...usersControllerUpdateMutation(),
   onSuccess: () => {
     queryClient.invalidateQueries({
       queryKey: usersKeys.lists(),
@@ -37,7 +37,7 @@ function restoreForm() {
 watch(user, restoreForm, { immediate: true })
 
 function saveProfile() {
-  if (!user.value || isSaving.value) {
+  if (userId === undefined || !user.value || isSaving.value) {
     return
   }
 
@@ -49,6 +49,7 @@ function saveProfile() {
   }
 
   save({
+    path: { userId },
     body: { firstName, lastName, username: form.username },
   })
 }

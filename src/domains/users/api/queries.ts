@@ -1,6 +1,6 @@
-import { queryOptions } from '@tanstack/vue-query'
-import { usersControllerFindAll, usersControllerFindCurrent } from '../../../generated/courses-api'
-import { usersKeys } from './key'
+import { queryOptions, skipToken } from '@tanstack/vue-query'
+import { usersControllerFindAll, usersControllerFindOne } from '../../../generated/courses-api'
+import { usersKeys } from './keys'
 
 const DEFAULT_STALE_TIME = 5 * 60 * 1000
 
@@ -18,11 +18,12 @@ export function usersListOptions() {
 export function usersCurrentOptions(userId: string | undefined) {
   return queryOptions({
     queryKey: usersKeys.current(userId),
-    queryFn: async () => {
-      const { data } = await usersControllerFindCurrent()
-      return data
-    },
-    enabled: Boolean(userId),
+    queryFn: userId === undefined
+      ? skipToken
+      : async () => {
+        const { data } = await usersControllerFindOne({ path: { userId } })
+        return data
+      },
     staleTime: DEFAULT_STALE_TIME,
   })
 }
