@@ -2,8 +2,6 @@ name: vue
 services:
   app:
     build: .
-    ports:
-      - '80:80'
     networks:
       proxy:
         aliases:
