@@ -35,13 +35,15 @@ async function handleLogin() {
     })
     setAccessToken(data.access_token)
 
-    const redirect = route.query.redirect as string
+    const redirect = (route.query.redirect as string) ?? ''
+
     const target = redirect.startsWith('/')
       ? router.resolve(redirect)
       : undefined
     const destination = target?.meta.requiresAuth === true
       ? target.fullPath
       : { name: 'catalog' }
+
     await router.replace(destination)
   }
   finally {
