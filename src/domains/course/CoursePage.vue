@@ -1,11 +1,17 @@
 <script setup lang="ts">
-import type { Cohort, Course } from '../../generated/courses-api'
+import type { RouteLocationRaw } from 'vue-router'
+import type { Course, EnrollmentsControllerCreateData, EnrollmentsControllerCreateResponse, Options } from '../../generated/courses-api'
+import { useCurrentUserId } from '@core/auth/useCurrentUserId'
 import { categoryListOptions } from '@domains/categories/api/queries'
+import { cohortKeys } from '@domains/cohorts/api/keys'
 import { cohortListOptions } from '@domains/cohorts/api/queries'
-import { useQuery } from '@tanstack/vue-query'
-import { UiBadge, UiIcon, UiLevel } from '@ui-kit'
+import { enrollmentKeys } from '@domains/enrollments/api/keys'
+import { enrollmentListOptions } from '@domains/enrollments/api/queries'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { UiBadge, UiButton, UiIcon, UiLevel } from '@ui-kit'
 import { computed, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { enrollmentsControllerCreateMutation } from '../../generated/courses-api/@tanstack/vue-query.gen'
 import { lessonListOptions } from '../lessons/api/queries'
 import { toLessonLinks } from '../lessons/model/lesson'
 import { courseDetailOptions } from './api/queries'
@@ -13,6 +19,9 @@ import { courseLevelLabels } from './model/level'
 import { CourseCohorts, CourseProgram } from './ui'
 
 const route = useRoute()
+const router = useRouter()
+const queryClient = useQueryClient()
+const userId = useCurrentUserId()
 const courseId = computed(() => route.params.courseId as string)
 
 const { data: course } = useQuery(courseDetailOptions(courseId))
@@ -22,9 +31,32 @@ const { data: cohorts } = useQuery({
   enabled: () => course.value !== undefined,
 })
 
-const selectedCohort = ref<Cohort>()
+const { data: enrollments } = useQuery(enrollmentListOptions(userId))
+
+const selectedCohortId = ref<string>()
+const selectedCohort = computed(() => cohorts.value?.find(cohort => cohort.id === selectedCohortId.value))
 
 const { data: lessonSummaries } = useQuery(lessonListOptions(() => selectedCohort.value?.id))
+
+interface EnrollmentAttempt extends Options<EnrollmentsControllerCreateData> {
+  courseId: string
+  firstLesson: RouteLocationRaw
+}
+
+const { mutate: enroll } = useMutation<EnrollmentsControllerCreateResponse, Error, EnrollmentAttempt>({
+  ...enrollmentsControllerCreateMutation(),
+  onSuccess: (_, { firstLesson }) => router.push(firstLesson),
+  onSettled: (_, __, { courseId, body }) => {
+    Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: cohortKeys.forCourse(courseId),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: enrollmentKeys.list(body.userId),
+      }),
+    ])
+  },
+})
 
 const categoryName = computed(() => {
   const category = categories.value?.find(category => category.id === course.value?.category_id)
@@ -33,9 +65,7 @@ const categoryName = computed(() => {
 })
 
 const lessons = computed(() => {
-  const cohortId = selectedCohort.value?.id
-
-  if (!cohortId) {
+  if (!selectedCohort.value) {
     return
   }
 
@@ -46,6 +76,42 @@ const lessons = computed(() => {
   }
 
   return toLessonLinks(summaries, courseId.value)
+})
+
+const firstLesson = computed(() => lessons.value?.[0])
+
+const isCohortFull = computed(() => {
+  const cohort = selectedCohort.value
+
+  if (!cohort) {
+    return
+  }
+
+  return cohort.enrolled >= cohort.capacity
+})
+
+const isAlreadyEnrolled = computed(() => (
+  enrollments.value?.some(enrollment => enrollment.cohort_id === selectedCohortId.value)
+))
+
+const canEnroll = computed(() => {
+  if (!firstLesson.value) {
+    return
+  }
+
+  return !isAlreadyEnrolled.value && !isCohortFull.value
+})
+
+const enrollmentLabel = computed(() => {
+  if (isAlreadyEnrolled.value) {
+    return 'Вы уже записаны'
+  }
+
+  if (isCohortFull.value) {
+    return 'Мест нет'
+  }
+
+  return 'Записаться на поток'
 })
 
 const lessonPlural = new Intl.PluralRules('ru')
@@ -65,8 +131,26 @@ const lessonCountLabel = computed(() => {
   return `${count} уроков`
 })
 
+function enrollInCohort() {
+  const cohort = selectedCohort.value
+  const lesson = firstLesson.value
+
+  if (!userId || !cohort || !lesson || !canEnroll.value) {
+    return
+  }
+
+  enroll({
+    body: {
+      cohort_id: cohort.id,
+      userId,
+    },
+    courseId: courseId.value,
+    firstLesson: lesson.to,
+  })
+}
+
 watch(courseId, () => {
-  selectedCohort.value = undefined
+  selectedCohortId.value = undefined
 })
 </script>
 
@@ -134,9 +218,17 @@ watch(courseId, () => {
     </div>
 
     <CourseCohorts
-      v-model="selectedCohort"
+      v-model="selectedCohortId"
       :cohorts="cohorts ?? []"
-    />
+    >
+      <template v-if="selectedCohort && userId">
+        <UiButton
+          :label="enrollmentLabel"
+          :disabled="!canEnroll"
+          @click="enrollInCohort"
+        />
+      </template>
+    </CourseCohorts>
   </main>
 </template>
 

@@ -12,7 +12,9 @@ export interface LessonLink {
 export function toLessonLinks(lessons: LessonSummary[], courseId: string): LessonLink[] {
   const links: LessonLink[] = []
 
-  for (const { id, title, day } of lessons) {
+  const orderedLessons = lessons.slice().sort((first, second) => first.day - second.day)
+
+  for (const { id, title, day } of orderedLessons) {
     const number = String(links.length + 1).padStart(2, '0')
 
     links.push({

@@ -8,7 +8,8 @@ interface Props {
 }
 
 const { cohorts } = defineProps<Props>()
-const selectedCohort = defineModel<Cohort>()
+const selectedCohortId = defineModel<string>()
+const selectedCohort = computed(() => cohorts.find(cohort => cohort.id === selectedCohortId.value))
 
 const dateFormat = new Intl.DateTimeFormat('ru', {
   day: 'numeric',
@@ -72,16 +73,15 @@ function getAvailablePlacesLabel(cohort: Cohort) {
         :key="cohort.id"
         :class="[
           $style.option,
-          selectedCohort?.id === cohort.id && $style.selected,
+          selectedCohortId === cohort.id && $style.selected,
         ]"
       >
         <input
+          v-model="selectedCohortId"
           :class="$style.radio"
-          :checked="selectedCohort?.id === cohort.id"
           :value="cohort.id"
           name="course-cohort"
           type="radio"
-          @change="selectedCohort = cohort"
         >
 
         <div :class="$style.cohortDetails">
@@ -106,6 +106,7 @@ function getAvailablePlacesLabel(cohort: Cohort) {
       :value="occupancyPercentage"
       :expected="0"
     />
+    <slot />
   </aside>
 </template>
 
