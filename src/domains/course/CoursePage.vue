@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
-import type { Course, EnrollmentsControllerCreateData, EnrollmentsControllerCreateResponse, Options } from '../../generated/courses-api'
+import type { EnrollmentsControllerCreateData, EnrollmentsControllerCreateResponse, Options } from '../../generated/courses-api'
 import { useCurrentUserId } from '@core/auth/useCurrentUserId'
 import { categoryListOptions } from '@domains/categories/api/queries'
 import { cohortKeys } from '@domains/cohorts/api/keys'
@@ -15,7 +15,6 @@ import { enrollmentsControllerCreateMutation } from '../../generated/courses-api
 import { lessonListOptions } from '../lessons/api/queries'
 import { toLessonLinks } from '../lessons/model/lesson'
 import { courseDetailOptions } from './api/queries'
-import { courseLevelLabels } from './model/level'
 import { CourseCohorts, CourseProgram } from './ui'
 
 const route = useRoute()
@@ -207,7 +206,7 @@ watch(courseId, () => {
               />
             </template>
           </UiBadge>
-          <UiLevel :value="courseLevelLabels[course.level] as Course['level']" />
+          <UiLevel :value="course.level" />
         </div>
       </div>
 

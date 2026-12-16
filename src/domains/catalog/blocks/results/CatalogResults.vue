@@ -2,7 +2,6 @@
 import type { Course } from '../../../../generated/courses-api/types.gen'
 import { UiButton, UiCourseCard, UiIcon, UiPagination } from '@ui-kit'
 import { computed } from 'vue'
-import { courseLevelLabels } from '../../../course/model/level'
 
 interface Props {
   courses: Course[]
@@ -56,7 +55,7 @@ const resultLabel = computed(() => {
         :title="course.title"
         :description="course.description"
         :category="categoryNames.get(course.category_id)"
-        :level="courseLevelLabels[course.level] as Course['level']"
+        :level="course.level"
         :to="{
           name: 'course',
           params: { courseId: course.id },

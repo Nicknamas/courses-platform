@@ -20,7 +20,7 @@ const levels: Course['level'][] = ['Junior', 'Middle', 'Senior'] as const
         levels.indexOf(level) <= levels.indexOf(value) && $style.filled,
       ]"
     />
-    {{ value }}
+    {{ value.toLowerCase() }}
   </span>
 </template>
 
