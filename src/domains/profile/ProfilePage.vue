@@ -1,12 +1,15 @@
 <script setup lang="ts">
+import { removeAccessToken } from '@core/auth/accessToken'
 import { useCurrentUserId } from '@core/auth/useCurrentUserId'
 import { usersKeys } from '@domains/users/api/keys'
 import { usersCurrentOptions } from '@domains/users/api/queries'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { UiButton, UiFormField } from '@ui-kit'
 import { reactive, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { usersControllerUpdateMutation } from '../../generated/courses-api/@tanstack/vue-query.gen'
 
+const router = useRouter()
 const userId = useCurrentUserId()
 const queryClient = useQueryClient()
 const profileOptions = usersCurrentOptions(userId)
@@ -36,6 +39,11 @@ function restoreForm() {
 
 watch(user, restoreForm, { immediate: true })
 
+function logout() {
+  removeAccessToken()
+  return router.replace({ name: 'login' })
+}
+
 function saveProfile() {
   if (userId === undefined || !user.value || isSaving.value) {
     return
@@ -64,11 +72,9 @@ function saveProfile() {
       <h2 :class="$style.subtitle">
         Личные данные
       </h2>
-      <form
-        v-if="user"
-        @submit.prevent="saveProfile"
-      >
+      <form @submit.prevent="saveProfile">
         <fieldset
+          v-if="user"
           :class="$style.fields"
           :disabled="isSaving"
         >
@@ -100,6 +106,12 @@ function saveProfile() {
         </fieldset>
         <div :class="$style.actions">
           <UiButton
+            label="Выйти"
+            variant="secondary"
+            @click="logout"
+          />
+          <UiButton
+            v-if="user"
             label="Сохранить изменения"
             :disabled="isSaving || !form.firstName.trim() || !form.lastName.trim()"
             type="submit"
