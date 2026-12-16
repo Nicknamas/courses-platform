@@ -8,7 +8,6 @@ import { CatalogCategories, CatalogFilters, CatalogResults, CatalogSearch } from
 
 type CourseLevel = Course['level']
 
-const { data: courses } = useQuery(publishedCourseListOptions())
 const { data: categories } = useQuery(categoryListOptions())
 
 const searchText = ref('')
@@ -18,6 +17,15 @@ const selectedCategory = ref('all')
 const selectedLevels = ref<CourseLevel[]>([])
 
 const currentPage = ref(1)
+
+const { data: catalog } = useQuery(computed(() => publishedCourseListOptions({
+  page: currentPage.value,
+  categoryId: selectedCategory.value === 'all'
+    ? undefined
+    : selectedCategory.value,
+  search: searchTerm.value || undefined,
+  levels: selectedLevels.value.length ? selectedLevels.value : undefined,
+})))
 
 const categoryNames = computed(() => {
   const names = new Map<string, string>()
@@ -34,34 +42,8 @@ const courseCategories = computed(() => [
   ...(categories.value ?? []),
 ])
 
-const categoryCounts = computed(() => {
-  const counts: Record<string, number> = {
-    all: courses.value?.length ?? 0,
-  }
-
-  for (const course of courses.value ?? []) {
-    counts[course.category_id] = (counts[course.category_id] ?? 0) + 1
-  }
-
-  return counts
-})
-
-const levelCounts = computed(() => {
-  const counts: Record<CourseLevel, number> = {
-    Junior: 0,
-    Middle: 0,
-    Senior: 0,
-  }
-
-  for (const course of courses.value ?? []) {
-    counts[course.level] += 1
-  }
-
-  return counts
-})
-
 function handleSearch() {
-  searchTerm.value = searchText.value.trim().toLowerCase()
+  searchTerm.value = searchText.value.trim()
 }
 
 function resetFilters() {
@@ -96,20 +78,21 @@ watch([
     <CatalogCategories
       v-model="selectedCategory"
       :categories="courseCategories"
-      :counts="categoryCounts"
+      :counts="catalog?.categoryCounts ?? {}"
     />
     <div :class="$style.content">
       <CatalogFilters
         v-model="selectedLevels"
-        :counts="levelCounts"
+        :counts="catalog?.levelCounts ?? {}"
         @reset="resetFilters"
       />
       <CatalogResults
-        :courses="courses ?? []"
+        v-if="catalog"
+        :courses="catalog.courses"
         :category-names="categoryNames"
-        :result-count="courses?.length ?? 0"
+        :result-count="catalog.total"
         :page="currentPage"
-        :total-pages="courses?.length ?? 0"
+        :total-pages="catalog.totalPages"
         @change-page="changePage"
         @reset="resetFilters"
       />

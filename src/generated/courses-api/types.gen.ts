@@ -128,6 +128,18 @@ export type Course = {
     updatedAt: string;
 };
 
+export type CourseCatalogDto = {
+    courses: Array<Course>;
+    total: number;
+    totalPages: number;
+    categoryCounts: {
+        [key: string]: number;
+    };
+    levelCounts: {
+        [key: string]: number;
+    };
+};
+
 export type UpdateCourseDto = {
     level?: 'Junior' | 'Middle' | 'Senior';
     author_id?: string;
@@ -439,6 +451,24 @@ export type CoursesControllerCreateResponses = {
 };
 
 export type CoursesControllerCreateResponse = CoursesControllerCreateResponses[keyof CoursesControllerCreateResponses];
+
+export type CoursesControllerFindCatalogData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        categoryId?: string;
+        search?: string;
+        levels?: Array<'Junior' | 'Middle' | 'Senior'>;
+    };
+    url: '/api/courses/catalog';
+};
+
+export type CoursesControllerFindCatalogResponses = {
+    200: CourseCatalogDto;
+};
+
+export type CoursesControllerFindCatalogResponse = CoursesControllerFindCatalogResponses[keyof CoursesControllerFindCatalogResponses];
 
 export type CoursesControllerRemoveData = {
     body?: never;

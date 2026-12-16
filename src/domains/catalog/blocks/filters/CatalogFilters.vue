@@ -6,7 +6,7 @@ import { courseLevelLabels } from '../../../course/model/level'
 type CourseLevel = Course['level']
 
 interface Props {
-  counts: Record<CourseLevel, number>
+  counts: Partial<Record<CourseLevel, number>>
 }
 
 interface Emits {
@@ -59,7 +59,7 @@ const courseLevels: CourseLevel[] = ['Junior', 'Middle', 'Senior']
           {{ courseLevelLabels[level] }}
         </p>
         <p :class="$style.levelCount">
-          {{ counts[level] }}
+          {{ counts[level] ?? 0 }}
         </p>
       </label>
     </fieldset>

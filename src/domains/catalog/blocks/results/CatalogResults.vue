@@ -84,7 +84,7 @@ const resultLabel = computed(() => {
       />
     </div>
     <UiPagination
-      v-if="courses.length"
+      v-if="totalPages > 1"
       :class="$style.pagination"
       :page="page"
       :total-pages="totalPages"

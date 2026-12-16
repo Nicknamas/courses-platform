@@ -1,7 +1,8 @@
 import type { EntityId } from '@core/entityId'
+import type { CoursesControllerFindCatalogData } from '../../../generated/courses-api'
 import { queryOptions } from '@tanstack/vue-query'
 import { toValue } from 'vue'
-import { coursesControllerFindAll, coursesControllerFindOne } from '../../../generated/courses-api'
+import { coursesControllerFindCatalog, coursesControllerFindOne } from '../../../generated/courses-api'
 import { courseKeys } from './keys'
 
 export function courseDetailOptions(id: EntityId) {
@@ -18,13 +19,14 @@ export function courseDetailOptions(id: EntityId) {
   })
 }
 
-export function publishedCourseListOptions() {
+export function publishedCourseListOptions(query: NonNullable<CoursesControllerFindCatalogData['query']>) {
   return queryOptions({
-    queryKey: courseKeys.publishedList(),
+    queryKey: [
+      ...courseKeys.publishedList(),
+      query,
+    ],
     queryFn: async () => {
-      const { data } = await coursesControllerFindAll({
-        query: { isPublished: true },
-      })
+      const { data } = await coursesControllerFindCatalog({ query })
       return data
     },
   })
