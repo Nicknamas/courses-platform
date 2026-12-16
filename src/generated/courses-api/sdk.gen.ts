@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AppControllerGetHelloData, AppControllerGetHelloResponses, AuthControllerLogingData, AuthControllerLogingResponses, AuthControllerRegisterData, AuthControllerRegisterResponses, CategoriesControllerCreateData, CategoriesControllerCreateResponses, CategoriesControllerFindAllData, CategoriesControllerFindAllResponses, CategoriesControllerFindOneData, CategoriesControllerFindOneResponses, CategoriesControllerRemoveData, CategoriesControllerRemoveResponses, CategoriesControllerUpdateData, CategoriesControllerUpdateResponses, CohortsControllerCreateData, CohortsControllerCreateResponses, CohortsControllerFindAllData, CohortsControllerFindAllResponses, CohortsControllerFindOneData, CohortsControllerFindOneResponses, CohortsControllerRemoveData, CohortsControllerRemoveResponses, CohortsControllerUpdateData, CohortsControllerUpdateResponses, CoursesControllerCreateData, CoursesControllerCreateResponses, CoursesControllerFindAllData, CoursesControllerFindAllResponses, CoursesControllerFindOneData, CoursesControllerFindOneResponses, CoursesControllerRemoveData, CoursesControllerRemoveResponses, CoursesControllerUpdateData, CoursesControllerUpdateResponses, LessonProgressControllerCreateData, LessonProgressControllerCreateResponses, LessonProgressControllerFindAllData, LessonProgressControllerFindAllResponses, LessonProgressControllerFindOneData, LessonProgressControllerFindOneResponses, LessonProgressControllerRemoveData, LessonProgressControllerRemoveResponses, LessonProgressControllerUpdateData, LessonProgressControllerUpdateResponses, LessonsControllerCreateData, LessonsControllerCreateResponses, LessonsControllerFindAllData, LessonsControllerFindAllResponses, LessonsControllerFindOneData, LessonsControllerFindOneResponses, LessonsControllerRemoveData, LessonsControllerRemoveResponses, LessonsControllerUpdateData, LessonsControllerUpdateResponses, UsersControllerFindAllData, UsersControllerFindAllResponses, UsersControllerFindOneData, UsersControllerFindOneResponses, UsersControllerUpdateData, UsersControllerUpdateResponses } from './types.gen';
+import type { AppControllerGetHelloData, AppControllerGetHelloResponses, AuthControllerLogingData, AuthControllerLogingResponses, AuthControllerRegisterData, AuthControllerRegisterResponses, CategoriesControllerCreateData, CategoriesControllerCreateResponses, CategoriesControllerFindAllData, CategoriesControllerFindAllResponses, CategoriesControllerFindOneData, CategoriesControllerFindOneResponses, CategoriesControllerRemoveData, CategoriesControllerRemoveResponses, CategoriesControllerUpdateData, CategoriesControllerUpdateResponses, CohortsControllerCreateData, CohortsControllerCreateResponses, CohortsControllerFindAllData, CohortsControllerFindAllResponses, CohortsControllerFindOneData, CohortsControllerFindOneResponses, CohortsControllerRemoveData, CohortsControllerRemoveResponses, CohortsControllerUpdateData, CohortsControllerUpdateResponses, CoursesControllerCreateData, CoursesControllerCreateResponses, CoursesControllerFindAllData, CoursesControllerFindAllResponses, CoursesControllerFindOneData, CoursesControllerFindOneResponses, CoursesControllerRemoveData, CoursesControllerRemoveResponses, CoursesControllerUpdateData, CoursesControllerUpdateResponses, EnrollmentsControllerCreateData, EnrollmentsControllerCreateResponses, EnrollmentsControllerFindAllData, EnrollmentsControllerFindAllResponses, LessonProgressControllerCreateData, LessonProgressControllerCreateResponses, LessonProgressControllerFindAllData, LessonProgressControllerFindAllResponses, LessonProgressControllerFindOneData, LessonProgressControllerFindOneResponses, LessonProgressControllerRemoveData, LessonProgressControllerRemoveResponses, LessonProgressControllerUpdateData, LessonProgressControllerUpdateResponses, LessonsControllerCreateData, LessonsControllerCreateResponses, LessonsControllerFindAllData, LessonsControllerFindAllResponses, LessonsControllerFindOneData, LessonsControllerFindOneResponses, LessonsControllerRemoveData, LessonsControllerRemoveResponses, LessonsControllerUpdateData, LessonsControllerUpdateResponses, UsersControllerFindAllData, UsersControllerFindAllResponses, UsersControllerFindOneData, UsersControllerFindOneResponses, UsersControllerUpdateData, UsersControllerUpdateResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -173,6 +173,22 @@ export const lessonProgressControllerFindOne = <ThrowOnError extends boolean = t
 
 export const lessonProgressControllerUpdate = <ThrowOnError extends boolean = true>(options: Options<LessonProgressControllerUpdateData, ThrowOnError>) => (options.client ?? client).patch<LessonProgressControllerUpdateResponses, unknown, ThrowOnError>({
     url: '/api/lesson-progress/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const enrollmentsControllerFindAll = <ThrowOnError extends boolean = true>(options?: Options<EnrollmentsControllerFindAllData, ThrowOnError>) => (options?.client ?? client).get<EnrollmentsControllerFindAllResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/enrollments',
+    ...options
+});
+
+export const enrollmentsControllerCreate = <ThrowOnError extends boolean = true>(options: Options<EnrollmentsControllerCreateData, ThrowOnError>) => (options.client ?? client).post<EnrollmentsControllerCreateResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/enrollments',
     ...options,
     headers: {
         'Content-Type': 'application/json',

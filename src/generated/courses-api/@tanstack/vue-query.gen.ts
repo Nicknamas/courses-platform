@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanstack/vue-query';
 
 import { client } from '../client.gen';
-import { appControllerGetHello, authControllerLoging, authControllerRegister, categoriesControllerCreate, categoriesControllerFindAll, categoriesControllerFindOne, categoriesControllerRemove, categoriesControllerUpdate, cohortsControllerCreate, cohortsControllerFindAll, cohortsControllerFindOne, cohortsControllerRemove, cohortsControllerUpdate, coursesControllerCreate, coursesControllerFindAll, coursesControllerFindOne, coursesControllerRemove, coursesControllerUpdate, lessonProgressControllerCreate, lessonProgressControllerFindAll, lessonProgressControllerFindOne, lessonProgressControllerRemove, lessonProgressControllerUpdate, lessonsControllerCreate, lessonsControllerFindAll, lessonsControllerFindOne, lessonsControllerRemove, lessonsControllerUpdate, type Options, usersControllerFindAll, usersControllerFindOne, usersControllerUpdate } from '../sdk.gen';
-import type { AppControllerGetHelloData, AppControllerGetHelloResponse, AuthControllerLogingData, AuthControllerLogingResponse, AuthControllerRegisterData, AuthControllerRegisterResponse, CategoriesControllerCreateData, CategoriesControllerCreateResponse, CategoriesControllerFindAllData, CategoriesControllerFindAllResponse, CategoriesControllerFindOneData, CategoriesControllerFindOneResponse, CategoriesControllerRemoveData, CategoriesControllerUpdateData, CategoriesControllerUpdateResponse, CohortsControllerCreateData, CohortsControllerCreateResponse, CohortsControllerFindAllData, CohortsControllerFindAllResponse, CohortsControllerFindOneData, CohortsControllerFindOneResponse, CohortsControllerRemoveData, CohortsControllerUpdateData, CohortsControllerUpdateResponse, CoursesControllerCreateData, CoursesControllerCreateResponse, CoursesControllerFindAllData, CoursesControllerFindAllResponse, CoursesControllerFindOneData, CoursesControllerFindOneResponse, CoursesControllerRemoveData, CoursesControllerUpdateData, CoursesControllerUpdateResponse, LessonProgressControllerCreateData, LessonProgressControllerCreateResponse, LessonProgressControllerFindAllData, LessonProgressControllerFindAllResponse, LessonProgressControllerFindOneData, LessonProgressControllerFindOneResponse, LessonProgressControllerRemoveData, LessonProgressControllerUpdateData, LessonProgressControllerUpdateResponse, LessonsControllerCreateData, LessonsControllerCreateResponse, LessonsControllerFindAllData, LessonsControllerFindAllResponse, LessonsControllerFindOneData, LessonsControllerFindOneResponse, LessonsControllerRemoveData, LessonsControllerUpdateData, LessonsControllerUpdateResponse, UsersControllerFindAllData, UsersControllerFindAllResponse, UsersControllerFindOneData, UsersControllerFindOneResponse, UsersControllerUpdateData, UsersControllerUpdateResponse } from '../types.gen';
+import { appControllerGetHello, authControllerLoging, authControllerRegister, categoriesControllerCreate, categoriesControllerFindAll, categoriesControllerFindOne, categoriesControllerRemove, categoriesControllerUpdate, cohortsControllerCreate, cohortsControllerFindAll, cohortsControllerFindOne, cohortsControllerRemove, cohortsControllerUpdate, coursesControllerCreate, coursesControllerFindAll, coursesControllerFindOne, coursesControllerRemove, coursesControllerUpdate, enrollmentsControllerCreate, enrollmentsControllerFindAll, lessonProgressControllerCreate, lessonProgressControllerFindAll, lessonProgressControllerFindOne, lessonProgressControllerRemove, lessonProgressControllerUpdate, lessonsControllerCreate, lessonsControllerFindAll, lessonsControllerFindOne, lessonsControllerRemove, lessonsControllerUpdate, type Options, usersControllerFindAll, usersControllerFindOne, usersControllerUpdate } from '../sdk.gen';
+import type { AppControllerGetHelloData, AuthControllerLogingData, AuthControllerLogingResponse, AuthControllerRegisterData, CategoriesControllerCreateData, CategoriesControllerFindAllData, CategoriesControllerFindAllResponse, CategoriesControllerFindOneData, CategoriesControllerFindOneResponse, CategoriesControllerRemoveData, CategoriesControllerUpdateData, CohortsControllerCreateData, CohortsControllerCreateResponse, CohortsControllerFindAllData, CohortsControllerFindAllResponse, CohortsControllerFindOneData, CohortsControllerFindOneResponse, CohortsControllerRemoveData, CohortsControllerUpdateData, CohortsControllerUpdateResponse, CoursesControllerCreateData, CoursesControllerCreateResponse, CoursesControllerFindAllData, CoursesControllerFindAllResponse, CoursesControllerFindOneData, CoursesControllerFindOneResponse, CoursesControllerRemoveData, CoursesControllerUpdateData, CoursesControllerUpdateResponse, EnrollmentsControllerCreateData, EnrollmentsControllerCreateResponse, EnrollmentsControllerFindAllData, EnrollmentsControllerFindAllResponse, LessonProgressControllerCreateData, LessonProgressControllerFindAllData, LessonProgressControllerFindAllResponse, LessonProgressControllerFindOneData, LessonProgressControllerFindOneResponse, LessonProgressControllerRemoveData, LessonProgressControllerUpdateData, LessonsControllerCreateData, LessonsControllerCreateResponse, LessonsControllerFindAllData, LessonsControllerFindAllResponse, LessonsControllerFindOneData, LessonsControllerFindOneResponse, LessonsControllerRemoveData, LessonsControllerUpdateData, LessonsControllerUpdateResponse, UsersControllerFindAllData, UsersControllerFindAllResponse, UsersControllerFindOneData, UsersControllerFindOneResponse, UsersControllerUpdateData, UsersControllerUpdateResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -41,7 +41,7 @@ const createQueryKey = <TOptions extends Options>(id: string, options?: TOptions
 
 export const appControllerGetHelloQueryKey = (options?: Options<AppControllerGetHelloData>) => createQueryKey('appControllerGetHello', options);
 
-export const appControllerGetHelloOptions = (options?: Options<AppControllerGetHelloData>) => queryOptions<AppControllerGetHelloResponse, DefaultError, AppControllerGetHelloResponse, ReturnType<typeof appControllerGetHelloQueryKey>>({
+export const appControllerGetHelloOptions = (options?: Options<AppControllerGetHelloData>) => queryOptions<unknown, DefaultError, unknown, ReturnType<typeof appControllerGetHelloQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await appControllerGetHello({
             ...options,
@@ -54,8 +54,8 @@ export const appControllerGetHelloOptions = (options?: Options<AppControllerGetH
     queryKey: appControllerGetHelloQueryKey(options)
 });
 
-export const authControllerRegisterMutation = (options?: Partial<Options<AuthControllerRegisterData>>): UseMutationOptions<AuthControllerRegisterResponse, DefaultError, Options<AuthControllerRegisterData>> => {
-    const mutationOptions: UseMutationOptions<AuthControllerRegisterResponse, DefaultError, Options<AuthControllerRegisterData>> = {
+export const authControllerRegisterMutation = (options?: Partial<Options<AuthControllerRegisterData>>): UseMutationOptions<unknown, DefaultError, Options<AuthControllerRegisterData>> => {
+    const mutationOptions: UseMutationOptions<unknown, DefaultError, Options<AuthControllerRegisterData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await authControllerRegister({
                 ...options,
@@ -357,8 +357,8 @@ export const categoriesControllerFindAllOptions = (options?: Options<CategoriesC
     queryKey: categoriesControllerFindAllQueryKey(options)
 });
 
-export const categoriesControllerCreateMutation = (options?: Partial<Options<CategoriesControllerCreateData>>): UseMutationOptions<CategoriesControllerCreateResponse, DefaultError, Options<CategoriesControllerCreateData>> => {
-    const mutationOptions: UseMutationOptions<CategoriesControllerCreateResponse, DefaultError, Options<CategoriesControllerCreateData>> = {
+export const categoriesControllerCreateMutation = (options?: Partial<Options<CategoriesControllerCreateData>>): UseMutationOptions<unknown, DefaultError, Options<CategoriesControllerCreateData>> => {
+    const mutationOptions: UseMutationOptions<unknown, DefaultError, Options<CategoriesControllerCreateData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await categoriesControllerCreate({
                 ...options,
@@ -400,8 +400,8 @@ export const categoriesControllerFindOneOptions = (options: Options<CategoriesCo
     queryKey: categoriesControllerFindOneQueryKey(options)
 });
 
-export const categoriesControllerUpdateMutation = (options?: Partial<Options<CategoriesControllerUpdateData>>): UseMutationOptions<CategoriesControllerUpdateResponse, DefaultError, Options<CategoriesControllerUpdateData>> => {
-    const mutationOptions: UseMutationOptions<CategoriesControllerUpdateResponse, DefaultError, Options<CategoriesControllerUpdateData>> = {
+export const categoriesControllerUpdateMutation = (options?: Partial<Options<CategoriesControllerUpdateData>>): UseMutationOptions<unknown, DefaultError, Options<CategoriesControllerUpdateData>> => {
+    const mutationOptions: UseMutationOptions<unknown, DefaultError, Options<CategoriesControllerUpdateData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await categoriesControllerUpdate({
                 ...options,
@@ -429,8 +429,8 @@ export const lessonProgressControllerFindAllOptions = (options?: Options<LessonP
     queryKey: lessonProgressControllerFindAllQueryKey(options)
 });
 
-export const lessonProgressControllerCreateMutation = (options?: Partial<Options<LessonProgressControllerCreateData>>): UseMutationOptions<LessonProgressControllerCreateResponse, DefaultError, Options<LessonProgressControllerCreateData>> => {
-    const mutationOptions: UseMutationOptions<LessonProgressControllerCreateResponse, DefaultError, Options<LessonProgressControllerCreateData>> = {
+export const lessonProgressControllerCreateMutation = (options?: Partial<Options<LessonProgressControllerCreateData>>): UseMutationOptions<unknown, DefaultError, Options<LessonProgressControllerCreateData>> => {
+    const mutationOptions: UseMutationOptions<unknown, DefaultError, Options<LessonProgressControllerCreateData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await lessonProgressControllerCreate({
                 ...options,
@@ -472,10 +472,39 @@ export const lessonProgressControllerFindOneOptions = (options: Options<LessonPr
     queryKey: lessonProgressControllerFindOneQueryKey(options)
 });
 
-export const lessonProgressControllerUpdateMutation = (options?: Partial<Options<LessonProgressControllerUpdateData>>): UseMutationOptions<LessonProgressControllerUpdateResponse, DefaultError, Options<LessonProgressControllerUpdateData>> => {
-    const mutationOptions: UseMutationOptions<LessonProgressControllerUpdateResponse, DefaultError, Options<LessonProgressControllerUpdateData>> = {
+export const lessonProgressControllerUpdateMutation = (options?: Partial<Options<LessonProgressControllerUpdateData>>): UseMutationOptions<unknown, DefaultError, Options<LessonProgressControllerUpdateData>> => {
+    const mutationOptions: UseMutationOptions<unknown, DefaultError, Options<LessonProgressControllerUpdateData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await lessonProgressControllerUpdate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const enrollmentsControllerFindAllQueryKey = (options?: Options<EnrollmentsControllerFindAllData>) => createQueryKey('enrollmentsControllerFindAll', options);
+
+export const enrollmentsControllerFindAllOptions = (options?: Options<EnrollmentsControllerFindAllData>) => queryOptions<EnrollmentsControllerFindAllResponse, DefaultError, EnrollmentsControllerFindAllResponse, ReturnType<typeof enrollmentsControllerFindAllQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await enrollmentsControllerFindAll({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: enrollmentsControllerFindAllQueryKey(options)
+});
+
+export const enrollmentsControllerCreateMutation = (options?: Partial<Options<EnrollmentsControllerCreateData>>): UseMutationOptions<EnrollmentsControllerCreateResponse, DefaultError, Options<EnrollmentsControllerCreateData>> => {
+    const mutationOptions: UseMutationOptions<EnrollmentsControllerCreateResponse, DefaultError, Options<EnrollmentsControllerCreateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await enrollmentsControllerCreate({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

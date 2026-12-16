@@ -6,20 +6,10 @@ export type ClientOptions = {
 
 export type RegisterDto = {
     role: 'User' | 'Author';
-    username: string;
-    password: string;
-    firstName: string;
-    lastName: string;
-    patronymic?: string;
-};
-
-export type UserResponseDto = {
-    password: string;
 };
 
 export type LoginDto = {
-    username: string;
-    password: string;
+    [key: string]: unknown;
 };
 
 export type LoginResponseDto = {
@@ -35,19 +25,12 @@ export type UserDto = {
 };
 
 export type UserUpdateDto = {
-    firstName: string;
-    lastName: string;
-    username: string;
+    [key: string]: unknown;
 };
 
 export type CreateCohortDto = {
     mentor_id: string;
     is_published: boolean;
-    number: number;
-    course_id: string;
-    capacity: number;
-    start_date: string;
-    end_date: string;
 };
 
 export type Cohort = {
@@ -67,18 +50,10 @@ export type Cohort = {
 export type UpdateCohortDto = {
     mentor_id?: string;
     is_published?: boolean;
-    number?: number;
-    course_id?: string;
-    capacity?: number;
-    start_date?: string;
-    end_date?: string;
 };
 
 export type CreateLessonDto = {
-    title: string;
-    day: number;
-    cohort_id: string;
-    data: string;
+    [key: string]: unknown;
 };
 
 export type Lesson = {
@@ -101,19 +76,13 @@ export type LessonSummary = {
 };
 
 export type UpdateLessonDto = {
-    title?: string;
-    day?: number;
-    cohort_id?: string;
-    data?: string;
+    [key: string]: unknown;
 };
 
 export type CreateCourseDto = {
     level: 'Junior' | 'Middle' | 'Senior';
     author_id: string;
     is_published: boolean;
-    title: string;
-    description: string;
-    category_id: string;
 };
 
 export type Course = {
@@ -132,13 +101,10 @@ export type UpdateCourseDto = {
     level?: 'Junior' | 'Middle' | 'Senior';
     author_id?: string;
     is_published?: boolean;
-    title?: string;
-    description?: string;
-    category_id?: string;
 };
 
 export type CreateCategoryDto = {
-    name: string;
+    [key: string]: unknown;
 };
 
 export type Category = {
@@ -149,13 +115,11 @@ export type Category = {
 };
 
 export type UpdateCategoryDto = {
-    name?: string;
+    [key: string]: unknown;
 };
 
 export type CreateLessonProgressDto = {
     status: 'Completed' | 'Pending' | 'Changes Requested';
-    lesson_id: string;
-    user_id: string;
 };
 
 export type LessonProgress = {
@@ -169,8 +133,19 @@ export type LessonProgress = {
 
 export type UpdateLessonProgressDto = {
     status?: 'Completed' | 'Pending' | 'Changes Requested';
-    lesson_id?: string;
-    user_id?: string;
+};
+
+export type CreateEnrollmentDto = {
+    cohort_id: string;
+    userId: string;
+};
+
+export type Enrollment = {
+    id: string;
+    cohort_id: string;
+    learner_id: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 export type AppControllerGetHelloData = {
@@ -181,10 +156,8 @@ export type AppControllerGetHelloData = {
 };
 
 export type AppControllerGetHelloResponses = {
-    200: string;
+    200: unknown;
 };
-
-export type AppControllerGetHelloResponse = AppControllerGetHelloResponses[keyof AppControllerGetHelloResponses];
 
 export type AuthControllerRegisterData = {
     body: RegisterDto;
@@ -194,10 +167,8 @@ export type AuthControllerRegisterData = {
 };
 
 export type AuthControllerRegisterResponses = {
-    201: UserResponseDto;
+    201: unknown;
 };
-
-export type AuthControllerRegisterResponse = AuthControllerRegisterResponses[keyof AuthControllerRegisterResponses];
 
 export type AuthControllerLogingData = {
     body: LoginDto;
@@ -491,10 +462,8 @@ export type CategoriesControllerCreateData = {
 };
 
 export type CategoriesControllerCreateResponses = {
-    201: Category;
+    201: unknown;
 };
-
-export type CategoriesControllerCreateResponse = CategoriesControllerCreateResponses[keyof CategoriesControllerCreateResponses];
 
 export type CategoriesControllerRemoveData = {
     body?: never;
@@ -534,10 +503,8 @@ export type CategoriesControllerUpdateData = {
 };
 
 export type CategoriesControllerUpdateResponses = {
-    200: Category;
+    200: unknown;
 };
-
-export type CategoriesControllerUpdateResponse = CategoriesControllerUpdateResponses[keyof CategoriesControllerUpdateResponses];
 
 export type LessonProgressControllerFindAllData = {
     body?: never;
@@ -560,10 +527,8 @@ export type LessonProgressControllerCreateData = {
 };
 
 export type LessonProgressControllerCreateResponses = {
-    201: LessonProgress;
+    201: unknown;
 };
-
-export type LessonProgressControllerCreateResponse = LessonProgressControllerCreateResponses[keyof LessonProgressControllerCreateResponses];
 
 export type LessonProgressControllerRemoveData = {
     body?: never;
@@ -603,7 +568,33 @@ export type LessonProgressControllerUpdateData = {
 };
 
 export type LessonProgressControllerUpdateResponses = {
-    200: LessonProgress;
+    200: unknown;
 };
 
-export type LessonProgressControllerUpdateResponse = LessonProgressControllerUpdateResponses[keyof LessonProgressControllerUpdateResponses];
+export type EnrollmentsControllerFindAllData = {
+    body?: never;
+    path?: never;
+    query?: {
+        userId?: string;
+    };
+    url: '/api/enrollments';
+};
+
+export type EnrollmentsControllerFindAllResponses = {
+    200: Array<Enrollment>;
+};
+
+export type EnrollmentsControllerFindAllResponse = EnrollmentsControllerFindAllResponses[keyof EnrollmentsControllerFindAllResponses];
+
+export type EnrollmentsControllerCreateData = {
+    body: CreateEnrollmentDto;
+    path?: never;
+    query?: never;
+    url: '/api/enrollments';
+};
+
+export type EnrollmentsControllerCreateResponses = {
+    201: Enrollment;
+};
+
+export type EnrollmentsControllerCreateResponse = EnrollmentsControllerCreateResponses[keyof EnrollmentsControllerCreateResponses];
