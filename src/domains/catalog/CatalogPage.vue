@@ -27,6 +27,8 @@ const { data: catalog } = useQuery(computed(() => publishedCourseListOptions({
   levels: selectedLevels.value.length ? selectedLevels.value : undefined,
 })))
 
+const publishedCourses = computed(() => catalog.value?.courses.filter(course => course.is_published) ?? [])
+
 const categoryNames = computed(() => {
   const names = new Map<string, string>()
 
@@ -88,7 +90,7 @@ watch([
       />
       <CatalogResults
         v-if="catalog"
-        :courses="catalog.courses"
+        :courses="publishedCourses"
         :category-names="categoryNames"
         :result-count="catalog.total"
         :page="currentPage"
