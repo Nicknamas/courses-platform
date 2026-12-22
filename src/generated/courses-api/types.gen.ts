@@ -457,6 +457,7 @@ export type CoursesControllerFindCatalogData = {
     path?: never;
     query?: {
         page?: number;
+        isPublished?: boolean;
         categoryId?: string;
         search?: string;
         levels?: Array<'Junior' | 'Middle' | 'Senior'>;
